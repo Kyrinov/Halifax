@@ -113,7 +113,7 @@ function initAudio() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-// ===== AUDIO ENGINE =====
+// ===== CHUNK 2: AUDIO ENGINE =====
 const Audio = {
   ctx: null,
   masterGain: null,
@@ -290,8 +290,9 @@ const Audio = {
     this.musicNodes = [];
   }
 };
+// ===== END CHUNK 2 =====
 
-// ===== WEAPON DEFINITIONS =====
+// ===== DATA: WEAPONS / ENEMIES / BOSSES / LEVELS =====
 const WEAPONS = [
   { name: 'Candy Cane Cannon', ammo: 50, maxAmmo: 50, rate: 150, damage: 10, speed: 12, color: 0xff2244, spread: 0.02, reloadTime: 1500, type: 'straight', projSize: 0.15, reload: Audio.sfx.candyCane },
   { name: 'Lollipop Launcher', ammo: 30, maxAmmo: 30, rate: 400, damage: 25, speed: 8, color: 0xff66ff, spread: 0.01, reloadTime: 2000, type: 'arc', projSize: 0.25, reload: Audio.sfx.lollipop },
@@ -358,7 +359,9 @@ const LEVELS = [
   }
 ];
 
-// ===== DAMAGE FACE (Canvas 2D) =====
+// ===== END DATA =====
+
+// ===== CHUNK 9: DAMAGE FACE =====
 const faceCanvas = document.getElementById('face-cv');
 const faceCtx = faceCanvas.getContext('2d');
 const FACE_STATES = ['happy', 'content', 'concerned', 'tired', 'rough', 'chocolate'];
@@ -443,7 +446,9 @@ function drawFace(t) {
   }
 }
 
-// ===== PARTICLE SYSTEM =====
+// ===== END CHUNK 9 =====
+
+// ===== CHUNK 10: PARTICLE SYSTEM =====
 const particles = [];
 const PARTICLE_COLORS = [0xff4466, 0xffaa22, 0x44ff88, 0x44aaff, 0xff44ff, 0xffff44, 0xff8844, 0x88ff44];
 
@@ -508,7 +513,9 @@ function updateAmbient(dt, time) {
   });
 }
 
-// ===== COLLISION MAP =====
+// ===== END CHUNK 10 =====
+
+// ===== CHUNK 3: THREE.JS WORLD / MAP =====
 let walls = [];
 let mapBounds = {};
 
@@ -656,8 +663,9 @@ function createMap(w, h, map) {
 
   return wallsData;
 }
+// ===== END CHUNK 3 =====
 
-// ===== PLAYER =====
+// ===== CHUNK 4: PLAYER SYSTEM =====
 const player = {
   pos: new THREE.Vector3(0, 1.6, 0),
   vel: new THREE.Vector3(0, 0, 0),
@@ -700,7 +708,7 @@ function updatePlayerUI() {
   document.getElementById('lives-display').innerHTML = lives;
 }
 
-// ===== PROJECTILE SYSTEM =====
+// ===== CHUNK 5: WEAPON / PROJECTILE SYSTEM =====
 const projectiles = [];
 const enemyProjectiles = [];
 
@@ -912,8 +920,9 @@ function explode(pos, radius, damage) {
     }
   });
 }
+// ===== END CHUNK 5 =====
 
-// ===== ENEMY SYSTEM =====
+// ===== CHUNK 6: ENEMY SYSTEM =====
 const enemies = [];
 
 function spawnEnemy(type, pos) {
@@ -1036,7 +1045,9 @@ function spawnEnemy(type, pos) {
   enemies.push(enemy);
   return enemy;
 }
+// ===== END CHUNK 6 (spawn) =====
 
+// ===== CHUNK 7: BOSS SYSTEM =====
 function spawnBoss(def, arenaPos) {
   const td = BOSS_TYPES[def.type];
   const group = new THREE.Group();
@@ -1130,7 +1141,9 @@ function spawnBoss(def, arenaPos) {
 
   return boss;
 }
+// ===== END CHUNK 7 (spawn) =====
 
+// ===== CHUNKS 6+7: ENEMY & BOSS UPDATE =====
 function updateEnemies(dt, time) {
   let bossActive = false;
   enemies.forEach((e, idx) => {
@@ -1364,8 +1377,9 @@ function dealDamageToEnemy(e, dmg) {
     }
   }
 }
+// ===== END CHUNKS 6+7 =====
 
-// ===== PLAYER DAMAGE =====
+// ===== CHUNK 11: GAME FLOW =====
 function damagePlayer(amount) {
   if (player.invincible > 0) return;
   player.hp -= amount;
@@ -1468,7 +1482,7 @@ function setGameState(s) {
   hide.forEach(id => document.getElementById(id).classList.add('hid'));
 }
 
-// ===== INIT LEVEL =====
+// ===== CHUNK 8: LEVEL BUILDER =====
 function initLevel(levelIdx) {
   // Cleanup
   enemies.forEach(e => {
@@ -1614,8 +1628,9 @@ function initLevel(levelIdx) {
   // Music
   Audio.startMusic(levelData.musicIdx);
 }
+// ===== END CHUNK 8 =====
 
-// ===== MOVEMENT =====
+// ===== CHUNK 4 (cont): PLAYER MOVEMENT =====
 const keys = {};
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -1748,8 +1763,9 @@ function updatePlayer(dt, time) {
   const e = document.getElementById('ch');
   // Update crosshair CSS vars for mouse position via JS
 }
+// ===== END CHUNK 4 =====
 
-// ===== BUTTON HANDLERS =====
+// ===== CHUNK 11 (cont): BUTTON HANDLERS =====
 document.getElementById('btn-play').addEventListener('click', () => {
   Audio.init();
   setGameState('playing');
@@ -1818,7 +1834,7 @@ document.getElementById('btn-fr').addEventListener('click', () => {
   document.getElementById('ctrl-hint').textContent = 'WASD bouger · Souris viser · Clic tirer · Q/S changer · Espace sauter · R recharger';
 });
 
-// ===== GAME LOOP =====
+// ===== CHUNK 11 (cont): GAME LOOP =====
 let faceTimer = 0;
 function setFaceState(s) {
   nextFaceState = s;
@@ -1838,14 +1854,14 @@ function gameLoop() {
   }
   document.getElementById('wfl').classList.remove('show');
 
-  // Update controls
-  if (controls && controls.isLocked) {
-    camera.rotation.copy(controls.target.rotation);
-  }
-
-  // Camera follow
+  // Camera follows player position and controls rotation
   camera.position.copy(player.pos);
   camera.position.y += player.bobPhase;
+  
+  // Apply PointerLockControls rotation to camera
+  if (controls && controls.isLocked) {
+    controls.update();
+  }
 
   // Update player
   updatePlayer(dt, time);
@@ -1875,8 +1891,9 @@ function gameLoop() {
   // Render
   renderer.render(scene, camera);
 }
+// ===== END CHUNK 11 =====
 
-// ===== WINDOW RESIZE =====
+// ===== CHUNK 12: POLISH / RESIZE / INIT =====
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -1913,6 +1930,7 @@ document.getElementById('lvl-ov').classList.add('hid');
 document.getElementById('go-ov').classList.add('hid');
 document.getElementById('win-ov').classList.add('hid');
 document.getElementById('pause-ov').classList.add('hid');
+// ===== END CHUNK 12 =====
 
 </script>
 </body>
