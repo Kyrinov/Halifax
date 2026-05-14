@@ -549,7 +549,7 @@ function createMap(w, h, map) {
   };
 
   // Floor with grid pattern
-  const floorGeo = new THREE.PlaneGeometry(mapBounds.minX * 2.2, mapBounds.minZ * 2.2);
+  const floorGeo = new THREE.PlaneGeometry(Math.abs(mapBounds.minX) * 4.4, Math.abs(mapBounds.minZ) * 4.4);
   const floorCanvas = document.createElement('canvas');
   floorCanvas.width = 512;
   floorCanvas.height = 512;
@@ -706,11 +706,10 @@ function firePlayerWeapon(t) {
 
   player.ammo[player.currentWep]--;
   player.lastShot = now;
-
-  // Reload bar UI
-  const reloadMs = wep.reloadTime;
-  player.reloading = true;
-  player.reloadStart = now;
+  if (player.ammo[player.currentWep] <= 0) {
+    player.reloading = true;
+    player.reloadStart = now;
+  }
 
   wep.reload();
 
@@ -1123,13 +1122,16 @@ function updateEnemies(dt, time) {
         enemies.splice(idx, 1);
       } else {
         e.deathTimer += dt;
-        e.mesh.position.y--;
+        e.mesh.position.y -= 2 * dt;
         e.mesh.children.forEach(c => {
           if (c.material) { c.material.transparent = true; c.material.opacity = 1 - e.deathTimer; }
         });
       }
-      player.score += e.typeData.score;
-      updatePlayerUI();
+      if (!e._scoreAwarded) {
+        player.score += Math.floor(e.typeData.score);
+        e._scoreAwarded = true;
+        updatePlayerUI();
+      }
       return;
     }
 
@@ -1147,7 +1149,7 @@ function updateEnemies(dt, time) {
       toPlayer.normalize();
 
       // State transitions
-      if (d < e.typeData.attackRange && !bossActive) {
+        if (d < e.typeData.attackRange) {
         e.state = 'chase';
       } else if (d > 15) {
         e.state = 'patrol';
@@ -1426,9 +1428,9 @@ function setGameState(s) {
   const ovClasses = {
     menu: ['menu-ov'],
     playing: ['menu-ov', 'pause-ov', 'lvl-ov', 'go-ov', 'win-ov'],
-    levelComplete: ['menu-ov', 'pause-ov', 'play-ov', 'go-ov', 'win-ov'],
+    levelComplete: ['menu-ov', 'pause-ov', 'go-ov', 'win-ov'],
     victory: ['menu-ov', 'pause-ov', 'lvl-ov', 'go-ov', 'lvl-ov'],
-    gameover: ['menu-ov', 'pause-ov', 'lvl-ov', 'boss-ov', 'win-ov'],
+    gameover: ['menu-ov', 'pause-ov', 'lvl-ov', 'win-ov'],
     pause: ['pause-ov'],
     napping: []
   };
@@ -1581,7 +1583,7 @@ function initLevel(levelIdx) {
   updatePlayerUI();
 
   // Music
-  if (Audio.ctx) Audio.startMusic(levelData.musicIdx);
+  Audio.startMusic(levelData.musicIdx);
 }
 
 // ===== MOVEMENT =====
@@ -1613,7 +1615,7 @@ let mouseDown = false;
 window.addEventListener('mousedown', e => { if (e.button === 0) mouseDown = true; });
 window.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; });
 canvas.addEventListener('click', () => {
-  if (game.state === 'playing') controls.lock();
+  if (game.state === 'playing' && controls) controls.lock();
 });
 
 function updatePlayer(dt, time) {
@@ -1720,8 +1722,7 @@ function updatePlayer(dt, time) {
 
 // ===== BUTTON HANDLERS =====
 document.getElementById('btn-play').addEventListener('click', () => {
-  initAudio();
-  Audio.resume();
+  Audio.init();
   setGameState('playing');
   initLevel(0);
   canvas.requestPointerLock();
@@ -1776,14 +1777,14 @@ document.getElementById('btn-menu').addEventListener('click', () => {
 
 document.getElementById('btn-en').addEventListener('click', () => {
   document.querySelector('#menu-ov p.tag').textContent = 'Candy Realm Quest';
-  document.getElementById('menu-ov p:last-of-type').textContent = 'WASD move, mouse look, click to fire, Q/E to switch weapons';
+  document.querySelector('#menu-ov p:last-of-type').textContent = 'WASD move, mouse look, click to fire, Q/E to switch weapons';
   document.getElementById('menu-ov h1').textContent = 'Sweet Defender';
   document.getElementById('ctrl-hint').textContent = 'WASD move · Mouse look · Click fire · Q/E · Space jump · R reload';
 });
 
 document.getElementById('btn-fr').addEventListener('click', () => {
   document.querySelector('#menu-ov p.tag').textContent = 'Rêve de Bonbons';
-  document.getElementById('menu-ov p:last-of-type').textContent = 'WASD bouger, souris viser, clic pour tirer, Q/S pour changer';
+  document.querySelector('#menu-ov p:last-of-type').textContent = 'WASD bouger, souris viser, clic pour tirer, Q/S pour changer';
   document.getElementById('menu-ov h1').textContent = 'Défenseur Sucré';
   document.getElementById('ctrl-hint').textContent = 'WASD bouger · Souris viser · Clic tirer · Q/S changer · Espace sauter · R recharger';
 });
