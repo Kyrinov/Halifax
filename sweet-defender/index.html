@@ -616,24 +616,24 @@ function createMap(w, h, map) {
     scene.add(mesh);
   }
 
-  // Lights
-  const ambientLight = new THREE.AmbientLight(0x554466, 0.3);
+  // Lights - brighter ambient so enemies aren't dark silhouettes
+  const ambientLight = new THREE.AmbientLight(0xccbbdd, 0.8);
   scene.add(ambientLight);
 
-  const light1 = new THREE.PointLight(0xff88aa, 1.0, 30);
+  const light1 = new THREE.PointLight(0xff88aa, 1.5, 30);
   light1.position.set(0, wallH - 0.5, 0);
   light1.castShadow = true;
   scene.add(light1);
 
-  const light2 = new THREE.PointLight(0x4488ff, 0.5, 20);
+  const light2 = new THREE.PointLight(0x4488ff, 0.8, 25);
   const lx2 = (Math.random() - 0.5) * 10;
   const lz2 = (Math.random() - 0.5) * 10;
-  light2.position.set(lx2, 2, lz2);
+  light2.position.set(lx2, 3, lz2);
   scene.add(light2);
 
-  const light3 = new THREE.PointLight(0xffaa44, 0.5, 20);
+  const light3 = new THREE.PointLight(0xffaa44, 0.8, 25);
   const lx3 = -lx2, lz3 = -lz2;
-  light3.position.set(lx3, 2, lz3);
+  light3.position.set(lx3, 3, lz3);
   scene.add(light3);
 
   // Subtle wall edge highlight
@@ -850,6 +850,7 @@ function updateProjectiles(dt, time) {
     if (p.mesh.position.y < 0) {
       scene.remove(p.mesh); scene.remove(p.trail);
       p.mesh.geometry.dispose(); p.trail.geometry.dispose(); p.mat.dispose(); p.mat2 && p.mat2.dispose();
+      if (p.edgesMat) p.edgesMat.dispose();
       enemyProjectiles.splice(i, 1);
       continue;
     }
@@ -860,6 +861,7 @@ function updateProjectiles(dt, time) {
       Audio.sfx.enemyDeath();
       scene.remove(p.mesh); scene.remove(p.trail);
       p.mesh.geometry.dispose(); p.trail.geometry.dispose(); p.mat.dispose(); p.mat2 && p.mat2.dispose();
+      if (p.edgesMat) p.edgesMat.dispose();
       enemyProjectiles.splice(i, 1);
       continue;
     }
@@ -867,6 +869,7 @@ function updateProjectiles(dt, time) {
     if (p.life <= 0) {
       scene.remove(p.mesh); scene.remove(p.trail);
       p.mesh.geometry.dispose(); p.trail.geometry.dispose(); p.mat.dispose(); p.mat2 && p.mat2.dispose();
+      if (p.edgesMat) p.edgesMat.dispose();
       enemyProjectiles.splice(i, 1);
     }
   }
@@ -1302,6 +1305,12 @@ function fireEnemyProjectileWithDir(e, dir, damage) {
   const mat = new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.copy(e.mesh.position).add(new THREE.Vector3(0, 1, 0));
+  // Dark outline for visibility against any background
+  const edgeGeo = new THREE.EdgesGeometry(geo);
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.6 });
+  const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+  edges.scale.multiplyScalar(1.01);
+  mesh.add(edges);
 
   const trailGeo = new THREE.SphereGeometry(0.1, 4, 4);
   const trailMat = new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0.3 });
@@ -1313,7 +1322,7 @@ function fireEnemyProjectileWithDir(e, dir, damage) {
   enemyProjectiles.push({
     mesh, trail,
     vel: dir.multiplyScalar(6),
-    mat, mat2: trailMat,
+    mat, mat2: trailMat, edgesMat: edgeMat, edgeGeo,
     damage,
     life: 4
   });
@@ -1499,7 +1508,7 @@ function initLevel(levelIdx) {
 
   // Build level
   scene.background = new THREE.Color(levelData.colors.fog);
-  scene.fog = new THREE.Fog(levelData.colors.fog, 1, 30);
+  scene.fog = new THREE.Fog(levelData.colors.fog, 1, 20);
 
   const maps = [
     // Level 1 — Sweet Castle: fortress-style
