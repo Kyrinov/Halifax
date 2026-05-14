@@ -636,10 +636,21 @@ function createMap(w, h, map) {
   light3.position.set(lx3, 2, lz3);
   scene.add(light3);
 
-  // Give walls a distinct color and glow
+  // Subtle wall edge highlight
   walls.forEach(w => {
     if (w.material) {
-      w.material.emissive = new THREE.Color(w.material.color).multiplyScalar(0.3);
+      w.material.emissive = new THREE.Color(w.material.color).multiplyScalar(0.02);
+    }
+  });
+  
+  // Add dark edge outlines to all walls for visibility
+  const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(cell + 0.01, wallH + 0.01, cell + 0.01));
+  walls.forEach(w => {
+    if (w.material) {
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 });
+      const edge = new THREE.LineSegments(edgeGeo, edgeMat);
+      edge.position.copy(w.position);
+      scene.add(edge);
     }
   });
 
@@ -990,6 +1001,19 @@ function spawnEnemy(type, pos) {
 
   group.position.copy(pos);
   scene.add(group);
+
+  // Give enemies dark outlines for visibility against any background/fog
+  group.children.forEach(child => {
+    if (child.isMesh && child.material) {
+      const edgesGeo = new THREE.EdgesGeometry(child.geometry);
+      const edgesMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5 });
+      const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+      edges.position.copy(child.position);
+      edges.rotation.copy(child.rotation);
+      edges.scale.copy(child.scale).multiplyScalar(1.01);
+      child.add(edges);
+    }
+  });
 
   const enemy = {
     mesh: group,
