@@ -636,10 +636,6 @@ function createMap(w, h, map) {
   light3.position.set(lx3, 2, lz3);
   scene.add(light3);
 
-  // Remove fog entirely to see the scene
-  scene.fog = null;
-  scene.background = new THREE.Color(0x1a0a2e);
-  
   // Give walls a distinct color and glow
   walls.forEach(w => {
     if (w.material) {
