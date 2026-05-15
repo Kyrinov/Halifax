@@ -116,19 +116,50 @@
 
 ## Traceability
 
-*Populated during roadmap creation.*
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01, INFRA-02, INFRA-03 | Phase 1 | Pending |
-| MAP-01, MAP-04 | Phase 2 | Pending |
-| MAP-02, MAP-03, MAP-05 | Phase 3 | Pending |
-| PLYR-01, PLYR-02, PLYR-03, PLYR-06 | Phase 4 | Pending |
-| PLYR-04, PLYR-05 | Phase 4 | Pending |
-| MLEE-01–04, RANG-01–05, FDBK-01–04 | Phase 5 | Pending |
-| ENMY-01–08 | Phase 6 | Pending |
-| DIST-01–04 | Phase 7 | Pending |
-| HUD-01–03 | Phase 8 | Pending |
+| INFRA-01 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Pending |
+| MAP-01 | Phase 2 | Pending |
+| MAP-04 | Phase 2 | Pending |
+| MAP-02 | Phase 3 | Pending |
+| MAP-03 | Phase 3 | Pending |
+| MAP-05 | Phase 3 | Pending |
+| PLYR-01 | Phase 4 | Pending |
+| PLYR-02 | Phase 4 | Pending |
+| PLYR-03 | Phase 4 | Pending |
+| PLYR-04 | Phase 4 | Pending |
+| PLYR-05 | Phase 4 | Pending |
+| PLYR-06 | Phase 4 | Pending |
+| MLEE-01 | Phase 5 | Pending |
+| MLEE-02 | Phase 5 | Pending |
+| MLEE-03 | Phase 5 | Pending |
+| MLEE-04 | Phase 5 | Pending |
+| RANG-01 | Phase 5 | Pending |
+| RANG-02 | Phase 5 | Pending |
+| RANG-03 | Phase 5 | Pending |
+| RANG-04 | Phase 5 | Pending |
+| RANG-05 | Phase 5 | Pending |
+| FDBK-01 | Phase 5 | Pending |
+| FDBK-02 | Phase 5 | Pending |
+| FDBK-03 | Phase 5 | Pending |
+| FDBK-04 | Phase 5 | Pending |
+| ENMY-01 | Phase 6 | Pending |
+| ENMY-02 | Phase 6 | Pending |
+| ENMY-03 | Phase 6 | Pending |
+| ENMY-04 | Phase 6 | Pending |
+| ENMY-05 | Phase 6 | Pending |
+| ENMY-06 | Phase 6 | Pending |
+| ENMY-07 | Phase 6 | Pending |
+| ENMY-08 | Phase 6 | Pending |
+| DIST-01 | Phase 7 | Pending |
+| DIST-02 | Phase 7 | Pending |
+| DIST-03 | Phase 7 | Pending |
+| DIST-04 | Phase 7 | Pending |
+| HUD-01 | Phase 7 | Pending |
+| HUD-02 | Phase 7 | Pending |
+| HUD-03 | Phase 7 | Pending |
 
 **Coverage:**
 - v1 requirements: 40 total
@@ -137,4 +168,4 @@
 
 ---
 *Requirements defined: 2026-05-15*
-*Last updated: 2026-05-15 after initial definition*
+*Last updated: 2026-05-15 after roadmap creation (7 phases)*
