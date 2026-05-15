@@ -80,7 +80,10 @@ Plans:
   3. Player cannot walk through building polygons — forward movement is blocked at wall edges
   4. Player HP starts at 100 and decreases when a test-damage call is made; the player sprite flashes red for ~150ms on each hit
   5. Camera follows the player with smooth lerp and clamps at world edges — no black void visible at map boundary
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 04-01-PLAN.md — Create Player entity class and PLAYER_SPEED constant
+- [ ] 04-02-PLAN.md — Wire Player into WorldScene: create(), building bodies, camera follow, update()
 **UI hint:** no
 
 ---
