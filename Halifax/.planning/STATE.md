@@ -1,7 +1,22 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+current_phase: --phase
+status: unknown
+last_updated: "2026-05-15T12:13:18.363Z"
+progress:
+  total_phases: 7
+  completed_phases: 0
+  total_plans: 3
+  completed_plans: 0
+  percent: 0
+---
+
 # Halifax — Project State
 
 **Last updated:** 2026-05-15
-**Current phase:** Phase 1 — Ready to execute
+**Current phase:** --phase
 **Milestone:** v1.0 — Walking + Combat
 
 ---
@@ -11,7 +26,7 @@
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** The player can freely wander a recognizable Halifax and fight enemies — the map must feel like Halifax, and combat must feel responsive.
-**Current focus:** Phase 1
+**Current focus:** Phase --phase — 1
 
 ---
 
