@@ -2,21 +2,21 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: --phase
-status: unknown
-last_updated: "2026-05-15T12:13:18.363Z"
+current_phase: 1
+status: complete
+last_updated: "2026-05-15T12:30:00.000Z"
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 3
+  percent: 14
 ---
 
 # Halifax — Project State
 
 **Last updated:** 2026-05-15
-**Current phase:** --phase
+**Current phase:** Phase 2 — Ready to plan
 **Milestone:** v1.0 — Walking + Combat
 
 ---
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** The player can freely wander a recognizable Halifax and fight enemies — the map must feel like Halifax, and combat must feel responsive.
-**Current focus:** Phase --phase — 1
+**Current focus:** Phase 2
 
 ---
 
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 1 | Scaffold & Asset Pipeline | Not started | — |
+| 1 | Scaffold & Asset Pipeline | Complete | 3/3 |
 | 2 | Coordinate Transform & OSM Parse | Not started | — |
 | 3 | Map Render | Not started | — |
 | 4 | Player Entity & Camera | Not started | — |
@@ -50,8 +50,8 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 |--------|-------|
 | Phases defined | 7 |
 | Requirements mapped | 40 / 40 |
-| Phases completed | 0 / 7 |
-| Plans completed | 0 |
+| Phases completed | 1 / 7 |
+| Plans completed | 3 |
 
 ---
 
@@ -59,7 +59,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 
 ### Key Decisions
 
-- **Phaser 3.90.0 pinned** — CDN URL must use exact version string, never `@latest`
+- **Phaser 3.90.0 pinned** — CDN URL must use exact version string, not `@latest`
 - **Web Worker for OSM parse** — 14MB DOMParser blocks main thread 1-2s; all parsing in Worker, postMessage result back
 - **RenderTexture bake** — 6,000+ polylines drawn per frame would exhaust the 16ms budget; bake once in `create()`
 - **AABB collision for buildings** — downtown Halifax is mostly rectangular; Matter.js is unnecessary risk for Qwen
@@ -68,12 +68,22 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 - **Zombie frame typo** — exact XML key is `zoimbie1_stand.png` (not "zombie")
 - **Topdown Shooter atlas** — pass explicit PNG path to `load.atlas()`; Phaser cannot derive from XML
 - **Road filter** — include: primary, secondary, tertiary, residential, unclassified, pedestrian; exclude: footway, service, steps, cycleway, path, track, busway
-- **World size locked** — 7566 × 5730 px at 3 px/m; equirectangular projection with cos(44.64°) ≈ 0.7116 correction
-- **All `anims.create()` guarded** — `if (!this.anims.exists(key))` required everywhere to survive scene restart
+- **World size locked** — 7566 x 5730 px at 3 px/m; equirectangular projection with cos(44.64 degrees) approx 0.7116 correction
+- **All animation definitions guarded** — `if (!this.anims.exists(key))` required everywhere to survive scene restart
+- **Atlas load requires PNG + XML** — both paths explicit; XML imagePath attributes are wrong in the source files
+- **Constants module pattern** — WORLD_W/WORLD_H exported from constants.js, never inlined in scenes
+
+### Completed Phases
+
+**Phase 1: Scaffold & Asset Pipeline** — Complete
+
+- [x] **Plan 01-01**: Copied 9 game assets from ~/game_assets/ to src/assets/ with correct directory structure
+- [x] **Plan 01-02**: Created index.html (Phaser 3.90.0 CDN), src/constants.js (world geometry), src/main.js (Phaser.Game bootstrap)
+- [x] **Plan 01-03**: Created BootScene, PreloadScene, WorldScene, UIScene — boot chain complete, game is browser-bootable
 
 ### Open Todos
 
-(None yet)
+(Ready to plan Phase 2: Coordinate Transform & OSM Parse)
 
 ### Blockers
 
@@ -83,11 +93,12 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 
 ## Session Continuity
 
-**Last action:** Roadmap created (2026-05-15)
-**Next action:** Run `/gsd-plan-phase 1` to plan Phase 1: Scaffold & Asset Pipeline
+**Last action:** Phase 1 execution complete — all 3 plans, 4 waves, all verification checks passed (2026-05-15)
+**Next action:** Run `/gsd-plan-phase 2` to plan Phase 2: Coordinate Transform & OSM Parse
 
 ---
 
 ## Recent Activity
 
+- 2026-05-15 — Phase 1 complete: 9 assets copied, 4 scene files created, game shell bootable
 - 2026-05-15 — Project initialized; research completed; roadmap created (7 phases, 40 requirements)

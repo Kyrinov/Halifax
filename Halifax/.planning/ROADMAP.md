@@ -8,7 +8,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Scaffold & Asset Pipeline** — Working Phaser 3.90.0 game shell with all assets loaded and a loading bar
+- [x] **Phase 1: Scaffold & Asset Pipeline** — Working Phaser 3.90.0 game shell with all assets loaded and a loading bar
 - [ ] **Phase 2: Coordinate Transform & OSM Parse** — OSM data parsed off-thread; roads and buildings available as plain JS arrays
 - [ ] **Phase 3: Map Render** — Visible Halifax street grid baked into a RenderTexture; camera can drag across the full world
 - [ ] **Phase 4: Player Entity & Camera** — Player sprite moves on the Halifax map with WASD, faces mouse, is blocked by buildings, and takes damage
@@ -29,11 +29,11 @@
   2. All asset files referenced in code resolve from `src/assets/` — no 404s, no paths pointing to `~/game_assets/`
   3. All `anims.create()` calls in the codebase are wrapped with `if (!this.anims.exists(key))` from the start
   4. Phaser version string in the CDN URL is exactly `3.90.0` — not `@latest`
-**Plans:** 3 plans
+**Plans:** 3 plans — ALL COMPLETE
 Plans:
-- [ ] 01-01-PLAN.md — Copy assets to src/assets/ and create directory structure
-- [ ] 01-02-PLAN.md — Create index.html, src/constants.js, src/main.js
-- [ ] 01-03-PLAN.md — Create BootScene, PreloadScene, WorldScene, UIScene
+- [x] 01-01-PLAN.md — Copy assets to src/assets/ and create directory structure
+- [x] 01-02-PLAN.md — Create index.html, src/constants.js, src/main.js
+- [x] 01-03-PLAN.md — Create BootScene, PreloadScene, WorldScene, UIScene
 **UI hint:** no
 
 ---
@@ -45,7 +45,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Opening the game does not freeze or show a white screen during OSM load — the loading bar continues to animate
   2. Browser console shows `roads` and `buildings` arrays logged after worker postMessage completes
-  3. A spot-check of a known Halifax coordinate (e.g. lat 44.640, lon -63.585) maps to a pixel within the expected world bounds (x ~820px, y ~2800px) — cosine correction applied, world size 7566 × 5730
+  3. A spot-check of a known Halifax coordinate (e.g. lat 44.640, lon -63.585) maps to a pixel within the expected world bounds (x ~820px, y ~2800px) — cosine correction applied, world size 7566 x 5730
   4. Road filter excludes `footway`, `service`, `steps`, `cycleway`; only `primary, secondary, tertiary, residential, unclassified, pedestrian` pass through
 **Plans:** TBD
 **UI hint:** no
@@ -53,7 +53,7 @@ Plans:
 ---
 
 ### Phase 3: Map Render
-**Goal:** The Halifax street grid and building footprints are visible as a baked RenderTexture background; the camera can be dragged across the full 7566 × 5730 world
+**Goal:** The Halifax street grid and building footprints are visible as a baked RenderTexture background; the camera can be dragged across the full 7566 x 5730 world
 **Depends on:** Phase 2
 **Requirements:** MAP-02, MAP-03, MAP-05
 **Success Criteria** (what must be TRUE):
@@ -71,7 +71,7 @@ Plans:
 **Depends on:** Phase 3
 **Requirements:** PLYR-01, PLYR-02, PLYR-03, PLYR-04, PLYR-05, PLYR-06
 **Success Criteria** (what must be TRUE):
-  1. Player moves smoothly with WASD at consistent speed; diagonal movement is 0.707× base speed (no faster diagonal)
+  1. Player moves smoothly with WASD at consistent speed; diagonal movement is 0.707x base speed (no faster diagonal)
   2. Player sprite rotates in real time to face the mouse cursor; facing angle persists when the player stops moving
   3. Player cannot walk through building polygons — forward movement is blocked at wall edges
   4. Player HP starts at 100 and decreases when a test-damage call is made; the player sprite flashes red for ~150ms on each hit
@@ -86,7 +86,7 @@ Plans:
 **Depends on:** Phase 4
 **Requirements:** MLEE-01, MLEE-02, MLEE-03, MLEE-04, RANG-01, RANG-02, RANG-03, RANG-04, RANG-05, FDBK-01, FDBK-02, FDBK-03, FDBK-04
 **Success Criteria** (what must be TRUE):
-  1. Pressing F or Space performs a melee swing — enemies within a ±45° arc at 70px take 25 damage; a second press within 500ms is ignored
+  1. Pressing F or Space performs a melee swing — enemies within a +-45 degree arc at 70px take 25 damage; a second press within 500ms is ignored
   2. Left-clicking fires a laser projectile that travels toward the mouse cursor and destroys on hitting an enemy (dealing 15 damage), hitting a building, or reaching 600px range
   3. Any hit on an enemy triggers a white/red tint flash for ~120ms and a floating damage number that rises and fades over 800ms
   4. A melee impact sound plays on melee hit and a gunshot sound plays on ranged fire, both with audible response under 50ms
@@ -129,8 +129,8 @@ Plans:
 ## Progress Table
 
 | Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. Scaffold & Asset Pipeline | 0/3 | Not started | - |
+|-------|------|--------|---|
+| 1. Scaffold & Asset Pipeline | 3/3 | Complete | 2026-05-15 |
 | 2. Coordinate Transform & OSM Parse | 0/? | Not started | - |
 | 3. Map Render | 0/? | Not started | - |
 | 4. Player Entity & Camera | 0/? | Not started | - |
