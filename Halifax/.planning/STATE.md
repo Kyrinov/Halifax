@@ -1,7 +1,7 @@
 # Halifax — Project State
 
 **Last updated:** 2026-05-15
-**Current phase:** Not started
+**Current phase:** Phase 1 — Ready to execute
 **Milestone:** v1.0 — Walking + Combat
 
 ---
