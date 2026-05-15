@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 1
-status: complete
-last_updated: "2026-05-15T12:30:00.000Z"
+current_phase: 2
+status: in-progress
+last_updated: "2026-05-15T14:38:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 14
+  total_plans: 4
+  completed_plans: 4
+  percent: 16
 ---
 
 # Halifax — Project State
@@ -35,7 +35,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Scaffold & Asset Pipeline | Complete | 3/3 |
-| 2 | Coordinate Transform & OSM Parse | Not started | — |
+| 2 | Coordinate Transform & OSM Parse | In Progress | 1/1 |
 | 3 | Map Render | Not started | — |
 | 4 | Player Entity & Camera | Not started | — |
 | 5 | Combat System | Not started | — |
