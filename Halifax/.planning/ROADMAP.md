@@ -45,9 +45,11 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Opening the game does not freeze or show a white screen during OSM load — the loading bar continues to animate
   2. Browser console shows `roads` and `buildings` arrays logged after worker postMessage completes
-  3. A spot-check of a known Halifax coordinate (e.g. lat 44.640, lon -63.585) maps to a pixel within the expected world bounds (x ~820px, y ~2800px) — cosine correction applied, world size 7566 x 5730
+  3. A spot-check of a known Halifax coordinate (lat 44.640, lon -63.585) maps to x~3448, y~1730 — NOTE: roadmap originally stated x~820, y~2800 which is incorrect (see RESEARCH.md Pitfall 6); correct value verified by calculation
   4. Road filter excludes `footway`, `service`, `steps`, `cycleway`; only `primary, secondary, tertiary, residential, unclassified, pedestrian` pass through
-**Plans:** TBD
+**Plans:** 1 plan
+Plans:
+- [ ] 02-01-PLAN.md — Create osmWorker.js and wire into WorldScene
 **UI hint:** no
 
 ---
@@ -131,7 +133,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|------|--------|---|
 | 1. Scaffold & Asset Pipeline | 3/3 | Complete | 2026-05-15 |
-| 2. Coordinate Transform & OSM Parse | 0/? | Not started | - |
+| 2. Coordinate Transform & OSM Parse | 0/1 | Not started | - |
 | 3. Map Render | 0/? | Not started | - |
 | 4. Player Entity & Camera | 0/? | Not started | - |
 | 5. Combat System | 0/? | Not started | - |
