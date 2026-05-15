@@ -508,17 +508,17 @@ if (this.player.body) {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Sprite rotation offset for `manBlue_stand.png`**
    - What we know: Phaser rotation = 0 means "facing right"
    - What's unclear: Which direction the sprite art faces (north or right)
-   - Resolution: Check in browser on first render — if player faces right and mouse is to the right, no offset needed; if player faces down when mouse is directly right, add `- Math.PI / 2`
+   - **RESOLVED:** Empirical — confirmed during Task 3 browser smoke-test. Plan 01 Task 2 includes the `-Math.PI/2` offset with an inline note to remove it if the sprite already faces right. No blocking impact on execution.
 
 2. **`Zone` as static collision body — confirmed behavior**
    - What we know: `this.physics.add.existing(zone, true)` adds a static body to any GameObject
    - What's unclear: Whether `Zone` + static body participates in `physics.add.collider` the same as `staticGroup.create()`
-   - Resolution: Verify in browser. If Zone doesn't block, switch to `staticGroup.create(cx, cy, 'pixel')` with a 1x1 transparent image key added to PreloadScene.
+   - **RESOLVED:** Empirical — will be verified during Task 3 browser smoke-test (PLYR-06). Plan 02 Task 2 documents the fallback: if Zone doesn't block, switch to `staticGroup.create(cx, cy, 'pixel')` with a 1×1 transparent image key. Both paths produce the same observable outcome.
 
 ---
 

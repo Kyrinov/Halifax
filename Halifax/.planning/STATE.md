@@ -37,7 +37,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 | 1 | Scaffold & Asset Pipeline | Complete | 3/3 |
 | 2 | Coordinate Transform & OSM Parse | Complete | 1/1 |
 | 3 | Map Render | Complete | 1/1 |
-| 4 | Player Entity & Camera | Ready to execute | 1/? |
+| 4 | Player Entity & Camera | Ready to execute | 2/? |
 | 5 | Combat System | Not started | — |
 | 6 | Enemy Entities | Not started | — |
 | 7 | Districts, Spawner & HUD | Not started | — |
