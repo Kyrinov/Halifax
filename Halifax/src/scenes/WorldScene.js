@@ -39,7 +39,7 @@ export default class WorldScene extends Phaser.Scene {
       }
       this.roads = event.data.roads;
       this.buildings = event.data.buildings;
-      console.log('OSM parsed:', this.roads.length, 'roads,', this.buildings.length, 'buildings');
+      console.log('OSM parsed:', (this.roads || []).length, 'roads,', (this.buildings || []).length, 'buildings');
       // Phase 3 will call this.renderMap() here
     };
 
