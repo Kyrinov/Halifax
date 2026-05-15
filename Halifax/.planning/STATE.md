@@ -2,21 +2,21 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 3
+current_phase: 4
 status: ready-to-execute
 last_updated: "2026-05-15T18:00:00.000Z"
 progress:
   total_phases: 7
-  completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
-  percent: 29
+  completed_phases: 3
+  total_plans: 5
+  completed_plans: 5
+  percent: 43
 ---
 
 # Halifax — Project State
 
 **Last updated:** 2026-05-15
-**Current phase:** Phase 3 — Ready to execute
+**Current phase:** Phase 4 — Ready to execute
 **Milestone:** v1.0 — Walking + Combat
 
 ---
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** The player can freely wander a recognizable Halifax and fight enemies — the map must feel like Halifax, and combat must feel responsive.
-**Current focus:** Phase 3
+**Current focus:** Phase 4
 
 ---
 
@@ -36,8 +36,8 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 |-------|------|--------|-------|
 | 1 | Scaffold & Asset Pipeline | Complete | 3/3 |
 | 2 | Coordinate Transform & OSM Parse | Complete | 1/1 |
-| 3 | Map Render | Ready to execute | 1/? |
-| 4 | Player Entity & Camera | Not started | — |
+| 3 | Map Render | Complete | 1/1 |
+| 4 | Player Entity & Camera | Ready to execute | 1/? |
 | 5 | Combat System | Not started | — |
 | 6 | Enemy Entities | Not started | — |
 | 7 | Districts, Spawner & HUD | Not started | — |
@@ -50,8 +50,8 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 |--------|-------|
 | Phases defined | 7 |
 | Requirements mapped | 40 / 40 |
-| Phases completed | 2 / 7 |
-| Plans completed | 4 |
+| Phases completed | 3 / 7 |
+| Plans completed | 5 |
 
 ---
 
@@ -72,6 +72,11 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 - **All animation definitions guarded** — `if (!this.anims.exists(key))` required everywhere to survive scene restart
 - **Atlas XML load requires PNG + XML** — both paths explicit; XML imagePath attributes are wrong in the source files
 - **Constants module pattern** — WORLD_W/WORLD_H exported from constants.js, never inlined in scenes
+- **RenderTexture bake pattern** — Graphics draws once into mapTexture via draw(gfx, 0, 0), then gfx.destroy(); never per-frame
+- **setOrigin(0, 0) mandatory on renderTexture** — default (0.5, 0.5) shifts map by half world; must set origin to (0, 0)
+- **strokePoints(pts, false, false) for roads** — setting either close arg to true adds spurious closing segment back to road start
+- **fillPoints(pts, true, true) for buildings** — buildings are closed polygons; both close args must be true
+- **Per-highway road classification styling** — primary roads get 4px white lines, residential 2px grey, pedestrian 1px dark grey
 
 ### Completed Phases
 
@@ -81,9 +86,13 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 - [x] **Plan 01-02**: Created index.html (Phaser 3.90.0 CDN), src/constants.js (world geometry), src/main.js (Phaser.Game bootstrap)
 - [x] **Plan 01-03**: Created BootScene, PreloadScene, WorldScene, UIScene — boot chain complete, game is browser-bootable
 
+**Phase 3: Map Render** — Complete
+
+- [x] **Plan 03-01**: Replaced green rectangle with 7566x5730 RenderTexture baked from OSM data, arrow-key camera pan with edge clamping
+
 ### Open Todos
 
-(Ready to execute Phase 3: Map Render)
+(Ready to execute Phase 4: Player Entity & Camera)
 
 ### Blockers
 
