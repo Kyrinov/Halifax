@@ -604,17 +604,19 @@ export const BOUNDS = {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **WorldScene background color:** What exact color should the "blank world" be in Phase 1?
    - What we know: ROADMAP says "blank green/black world scene"; config has `backgroundColor: '#2d5a27'` (grass green)
    - What's unclear: The success criterion says "green/black" — probably green ground fill with black void at camera edges if camera goes out of bounds
    - Recommendation: Use green rectangle fill (`0x2d5a27`) sized to WORLD_W × WORLD_H. Camera bounds prevent viewing outside it, so no black void should appear.
+   - **RESOLVED:** Use `0x2d5a27` green rectangle fill sized to WORLD_W × WORLD_H. `camera.setBounds()` prevents viewing beyond world edges, so no black void appears.
 
 2. **UIScene in Phase 1:** The scene is in the `scene:[]` array in config but does nothing in Phase 1.
    - What we know: UIScene is needed for Phase 7 and must be parallel to WorldScene
    - What's unclear: Should Phase 1 create the UIScene shell now or wait?
    - Recommendation: Create a minimal UIScene stub now (empty `create()`) so it's in the scene registry. This costs nothing and avoids a Phase 7 "add UIScene to config" task.
+   - **RESOLVED:** Create empty UIScene stub in Phase 1 with `create() {}` body. Added to the `scene:[]` array in main.js Phaser.Game config so it is registered from the start.
 
 ---
 
