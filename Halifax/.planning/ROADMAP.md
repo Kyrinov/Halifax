@@ -29,7 +29,11 @@
   2. All asset files referenced in code resolve from `src/assets/` — no 404s, no paths pointing to `~/game_assets/`
   3. All `anims.create()` calls in the codebase are wrapped with `if (!this.anims.exists(key))` from the start
   4. Phaser version string in the CDN URL is exactly `3.90.0` — not `@latest`
-**Plans:** TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Copy assets to src/assets/ and create directory structure
+- [ ] 01-02-PLAN.md — Create index.html, src/constants.js, src/main.js
+- [ ] 01-03-PLAN.md — Create BootScene, PreloadScene, WorldScene, UIScene
 **UI hint:** no
 
 ---
@@ -126,7 +130,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold & Asset Pipeline | 0/? | Not started | - |
+| 1. Scaffold & Asset Pipeline | 0/3 | Not started | - |
 | 2. Coordinate Transform & OSM Parse | 0/? | Not started | - |
 | 3. Map Render | 0/? | Not started | - |
 | 4. Player Entity & Camera | 0/? | Not started | - |
