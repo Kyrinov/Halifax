@@ -10,3 +10,5 @@ export const BOUNDS = {
   minLon: -63.5995100,
   maxLon: -63.5676700,
 };
+
+export const PLAYER_SPEED = 200;  // px/s top-down movement speed

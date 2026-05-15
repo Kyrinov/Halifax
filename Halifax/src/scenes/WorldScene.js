@@ -7,6 +7,7 @@
 // Phaser's animation manager is global and survives scene restarts. Without the guard,
 // restarting this scene will throw "Animation with key X already exists".
 import { WORLD_W, WORLD_H } from '../constants.js';
+import Player from '../entities/Player.js';
 
 export default class WorldScene extends Phaser.Scene {
   constructor() {
@@ -15,6 +16,8 @@ export default class WorldScene extends Phaser.Scene {
     this.roads = null;
     this.buildings = null;
     this.mapTexture = null;
+    this.player        = null;
+    this.buildingGroup = null;
   }
 
   create() {
@@ -35,11 +38,20 @@ export default class WorldScene extends Phaser.Scene {
     // Clamp camera to world edges -- prevents black void at boundaries
     this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H);
 
-    // Center camera on world (no player to follow yet -- Phase 4 adds camera.startFollow)
-    this.cameras.main.centerOn(WORLD_W / 2, WORLD_H / 2);
+    // Phase 4: Player entity — created before Worker fires so collider can register in onmessage
+    this.player = new Player(this, 3800, 2700);
 
-    // Phase 3: arrow-key pan for world verification (Phase 4 replaces with cam.startFollow)
-    this.cursors = this.input.keyboard.createCursorKeys();
+    // Phase 4: WASD input bindings
+    this.wasd = this.input.keyboard.addKeys({
+      up:    Phaser.Input.Keyboard.KeyCodes.W,
+      down:  Phaser.Input.Keyboard.KeyCodes.S,
+      left:  Phaser.Input.Keyboard.KeyCodes.A,
+      right: Phaser.Input.Keyboard.KeyCodes.D,
+    });
+    this.pointer = this.input.activePointer;
+
+    // Phase 4: Camera follows player with 0.1 lerp; setBounds() above still clamps at world edges
+    this.cameras.main.startFollow(this.player.sprite, false, 0.1, 0.1);
 
     // Phase 2: Spawn OSM Worker after Phaser finishes loading all assets.
     // Worker path is relative to index.html / server root -- NOT to this file.
@@ -55,6 +67,24 @@ export default class WorldScene extends Phaser.Scene {
       this.buildings = event.data.buildings;
       console.log('OSM parsed:', (this.roads || []).length, 'roads,', (this.buildings || []).length, 'buildings');
       this.renderMap();
+
+      // Phase 4: Building AABB collision bodies
+      // Zone is a zero-texture GameObject; physics.add.existing(zone, true) makes it a static physics body
+      this.buildingGroup = this.physics.add.staticGroup();
+      for (const b of this.buildings) {
+        const xs   = b.points.map(p => p.x);
+        const ys   = b.points.map(p => p.y);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const w    = maxX - minX,     h    = maxY - minY;
+        if (w < 1 || h < 1) continue;
+        const cx   = minX + w / 2,   cy   = minY + h / 2;
+        const zone = this.add.zone(cx, cy, w, h);
+        this.physics.add.existing(zone, true);
+        this.buildingGroup.add(zone);
+      }
+      this.physics.add.collider(this.player.sprite, this.buildingGroup);
+      console.log('Building collision bodies created:', this.buildingGroup.getLength());
     };
 
     worker.onerror = (err) => {
@@ -105,15 +135,15 @@ export default class WorldScene extends Phaser.Scene {
     gfx.destroy();
   }
 
+  // Test helper: call from browser console to verify PLYR-04 and PLYR-05
+  // Usage: const ws = game.scene.getScene('World'); ws.takeDamage(10);
+  takeDamage(amount) {
+    if (this.player) this.player.takeDamage(amount);
+  }
+
   update() {
-    // Phase 3: temporary arrow-key camera pan for world verification
-    // Phase 4 replaces this block with: this.cameras.main.startFollow(player, false, 0.1, 0.1)
-    const CAM_SPEED = 8;
-    const cam = this.cameras.main;
-    if (this.cursors.left.isDown)  cam.scrollX -= CAM_SPEED;
-    if (this.cursors.right.isDown) cam.scrollX += CAM_SPEED;
-    if (this.cursors.up.isDown)    cam.scrollY -= CAM_SPEED;
-    if (this.cursors.down.isDown)  cam.scrollY += CAM_SPEED;
-    // setBounds() (set in create()) clamps scrollX/Y automatically -- no Math.clamp needed
+    if (!this.player) return;
+    this.pointer.updateWorldPoint(this.cameras.main);
+    this.player.update(this.wasd, this.pointer);
   }
 }
