@@ -9,7 +9,7 @@
 ## Phases
 
 - [x] **Phase 1: Scaffold & Asset Pipeline** — Working Phaser 3.90.0 game shell with all assets loaded and a loading bar
-- [ ] **Phase 2: Coordinate Transform & OSM Parse** — OSM data parsed off-thread; roads and buildings available as plain JS arrays
+- [x] **Phase 2: Coordinate Transform & OSM Parse** — OSM data parsed off-thread; roads and buildings available as plain JS arrays
 - [ ] **Phase 3: Map Render** — Visible Halifax street grid baked into a RenderTexture; camera can drag across the full world
 - [ ] **Phase 4: Player Entity & Camera** — Player sprite moves on the Halifax map with WASD, faces mouse, is blocked by buildings, and takes damage
 - [ ] **Phase 5: Combat System** — Player can melee and shoot; enemies react with hit flash, floating numbers, and sound
@@ -49,7 +49,7 @@ Plans:
   4. Road filter excludes `footway`, `service`, `steps`, `cycleway`; only `primary, secondary, tertiary, residential, unclassified, pedestrian` pass through
 **Plans:** 1 plan
 Plans:
-- [ ] 02-01-PLAN.md — Create osmWorker.js and wire into WorldScene
+- [x] 02-01-PLAN.md — Create osmWorker.js and wire into WorldScene
 **UI hint:** no
 
 ---
@@ -63,7 +63,9 @@ Plans:
   2. Building footprints appear as filled polygons clearly distinguishable from road surfaces
   3. The camera can be dragged (or auto-panned) to the edges of the world without showing empty space beyond the map bounds
   4. Frame rate stays above 55 fps during camera movement — the RenderTexture is baked once in `create()` and never redrawn per frame
-**Plans:** TBD
+**Plans:** 1 plan
+Plans:
+- [ ] 03-01-PLAN.md — Bake RenderTexture map background, add renderMap() for roads+buildings, wire arrow-key camera pan
 **UI hint:** no
 
 ---
@@ -133,8 +135,8 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|------|--------|---|
 | 1. Scaffold & Asset Pipeline | 3/3 | Complete | 2026-05-15 |
-| 2. Coordinate Transform & OSM Parse | 0/1 | Not started | - |
-| 3. Map Render | 0/? | Not started | - |
+| 2. Coordinate Transform & OSM Parse | 1/1 | Complete | 2026-05-15 |
+| 3. Map Render | 0/1 | Not started | - |
 | 4. Player Entity & Camera | 0/? | Not started | - |
 | 5. Combat System | 0/? | Not started | - |
 | 6. Enemy Entities | 0/? | Not started | - |
