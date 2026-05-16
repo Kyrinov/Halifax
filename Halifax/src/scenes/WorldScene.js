@@ -9,6 +9,7 @@
 import {
   WORLD_W, WORLD_H, MELEE_DAMAGE, BULLET_DAMAGE,
   ENEMY_BULLET_DAMAGE, SPAWN_MIN_DIST, ENEMY_ACTIVE_RANGE, ZOMBIE_CONTACT_DPS,
+  DISTRICTS, DOWNTOWN_SPAWN,
 } from '../constants.js';
 import MeleeAttack from '../combat/MeleeAttack.js';
 import Projectile from '../combat/Projectile.js';
@@ -45,6 +46,9 @@ export default class WorldScene extends Phaser.Scene {
     this.alienGroup           = null;
     this.enemyBulletPool      = null;
     this._zombieContactAccum  = 0; // accumulator for 10 dmg/s contact damage (ENMY-02)
+    this._currentDistrict     = null;
+    this._unlockedDistricts   = new Set(['downtown']);
+    this._visitedDistricts    = new Set(['downtown']);
     this.keyF                 = null;
     this.keySpace             = null;
   }
@@ -151,7 +155,11 @@ export default class WorldScene extends Phaser.Scene {
       this.enemyBulletPool = new EnemyProjectile(this);
 
       this.registry.set('kills', 0);
-      this.spawnInitialEnemies();
+      this.registry.set('hp', 100);
+      this.registry.set('maxHp', 100);
+      this.registry.set('districtName', 'Downtown');
+      this.registry.set('playerDied', false);
+      this.spawnDistrictEnemies(DISTRICTS[0]); // replaces spawnInitialEnemies() — DIST-01, ENMY-08
 
       // Player bullet vs zombie group (RANG-03 + FDBK-01 + FDBK-02)
       this.physics.add.overlap(
@@ -168,6 +176,7 @@ export default class WorldScene extends Phaser.Scene {
           if (!enemy.isAlive()) {
             enemy.die();
             this.registry.inc('kills', 1);
+            this._checkDistrictUnlock(this.registry.get('kills'));
           }
         },
         null,
@@ -189,6 +198,7 @@ export default class WorldScene extends Phaser.Scene {
           if (!enemy.isAlive()) {
             enemy.die();
             this.registry.inc('kills', 1);
+            this._checkDistrictUnlock(this.registry.get('kills'));
           }
         },
         null,
@@ -210,6 +220,7 @@ export default class WorldScene extends Phaser.Scene {
           if (!enemy.isAlive()) {
             enemy.die();
             this.registry.inc('kills', 1);
+            this._checkDistrictUnlock(this.registry.get('kills'));
           }
         },
         null,
@@ -224,6 +235,10 @@ export default class WorldScene extends Phaser.Scene {
           if (!enemyBullet.active) return;
           enemyBullet.disableBody(true, true);
           this.player.takeDamage(ENEMY_BULLET_DAMAGE);
+          this.registry.set('hp', this.player.hp);
+          if (this.player.hp === 0 && !this.registry.get('playerDied')) {
+            this.registry.set('playerDied', true);
+          }
         },
         null,
         this
@@ -406,6 +421,7 @@ export default class WorldScene extends Phaser.Scene {
     if (!this.player) return;
     this.pointer.updateWorldPoint(this.cameras.main);
     this.player.update(this.wasd, this.pointer, this.collisionIndex, delta);
+    this._checkDistrict(); // DIST-01/04: per-frame AABB detection
 
     // Phase 6: Spatial gate + AI update for all active enemies (ENMY-07 + ENMY-05)
     const activeEnemies = this.getAllActiveEnemies();
@@ -430,6 +446,10 @@ export default class WorldScene extends Phaser.Scene {
           const dmg = Math.floor(this._zombieContactAccum);
           this._zombieContactAccum -= dmg;
           this.player.takeDamage(dmg);
+          this.registry.set('hp', this.player.hp);
+          if (this.player.hp === 0 && !this.registry.get('playerDied')) {
+            this.registry.set('playerDied', true);
+          }
         }
       }
     }
@@ -452,6 +472,7 @@ export default class WorldScene extends Phaser.Scene {
           if (!this.enemies[i].isAlive()) {
             this.enemies[i].die();
             this.registry.inc('kills', 1);
+            this._checkDistrictUnlock(this.registry.get('kills'));
           }
         }
       }
@@ -470,5 +491,90 @@ export default class WorldScene extends Phaser.Scene {
       this.debugGraphics.lineStyle(2, 0xff4444, 0.9);
       this.debugGraphics.strokeCircle(this.player.sprite.x, this.player.sprite.y, this.player.radius);
     }
+  }
+
+  /**
+   * Replace spawnInitialEnemies() — reads district config to scatter enemies within district bounds.
+   * Uses Phaser.Math.Between for uniform random positions; guards against player proximity.
+   * DIST-01, ENMY-08
+   */
+  spawnDistrictEnemies(district) {
+    const padding = 100; // px — keep enemies away from district edges
+    for (const entry of district.enemies) {
+      let spawned = 0;
+      let attempts = 0;
+      while (spawned < entry.count && attempts < 30) {
+        attempts++;
+        const x = Phaser.Math.Between(district.x1 + padding, district.x2 - padding);
+        const y = Phaser.Math.Between(district.y1 + padding, district.y2 - padding);
+        const dist = Phaser.Math.Distance.Between(
+          this.player.sprite.x, this.player.sprite.y, x, y
+        );
+        if (dist < SPAWN_MIN_DIST) continue;
+        this.spawnEnemy(entry.type, x, y);
+        spawned++;
+      }
+    }
+    console.log(`Phase 7: spawned enemies in district '${district.id}'`);
+  }
+
+  /**
+   * Per-frame AABB district detection. Skips locked districts.
+   * Emits registry.set('districtName', name) only on FIRST entry to a district.
+   * DIST-04: WorldScene owns visited state so UIScene does not need to track "already shown".
+   * Guard: returns early if player not yet created.
+   */
+  _checkDistrict() {
+    if (!this.player) return;
+    const px = this.player.sprite.x;
+    const py = this.player.sprite.y;
+    for (const district of DISTRICTS) {
+      if (!this._unlockedDistricts.has(district.id)) continue;
+      // Exclusive upper bound prevents double-match at exact border pixel
+      if (px >= district.x1 && px < district.x2 && py >= district.y1 && py < district.y2) {
+        if (this._currentDistrict !== district.id) {
+          this._currentDistrict = district.id;
+          if (!this._visitedDistricts.has(district.id)) {
+            this._visitedDistricts.add(district.id);
+            this.registry.set('districtName', district.name); // triggers UIScene banner
+          }
+        }
+        return;
+      }
+    }
+  }
+
+  /**
+   * Called after every registry.inc('kills', 1).
+   * Finds the next locked district whose killThreshold has been reached and unlocks it.
+   * Unlocking spawns district enemies immediately; banner fires when player walks in.
+   * DIST-03: sequential unlock order follows DISTRICTS array index.
+   */
+  _checkDistrictUnlock(kills) {
+    for (const district of DISTRICTS) {
+      if (this._unlockedDistricts.has(district.id)) continue;
+      if (kills >= district.killThreshold) {
+        this._unlockedDistricts.add(district.id);
+        this.spawnDistrictEnemies(district);
+        console.log(`Phase 7: unlocked district '${district.id}' at ${kills} kills`);
+      }
+    }
+  }
+
+  /**
+   * Called by UIScene Respawn button — resets player state without scene restart.
+   * Does NOT call this.scene.restart() — avoids re-running OSM worker and double-registering overlaps.
+   * HUD-03, DIST-02
+   */
+  respawn() {
+    this.player.hp = 100;
+    this.registry.set('hp', 100);
+    this.registry.set('playerDied', false);
+    const spawnX = this.spawnPoint ? this.spawnPoint.x : DOWNTOWN_SPAWN.x;
+    const spawnY = this.spawnPoint ? this.spawnPoint.y : DOWNTOWN_SPAWN.y;
+    this.player.sprite.setPosition(spawnX, spawnY);
+    this._zombieContactAccum = 0;
+    // Camera follow resumes automatically — startFollow() already set in worker.onmessage
+    console.log('Phase 7: player respawned at', spawnX, spawnY);
   }
 }
