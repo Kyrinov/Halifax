@@ -135,7 +135,10 @@ Plans:
   3. The animated health bar in the top-left updates smoothly (ghost bar fades) when the player takes damage
   4. Kill count and player level (floor(kills / 15) + 1) are displayed in the HUD and update live
   5. When HP reaches 0, the "You Died" fullscreen overlay appears; pressing Respawn resets HP to 100 and teleports the player to Downtown start without freezing input
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 07-01-PLAN.md — District system, spawner redesign, registry sync, respawn (WorldScene + constants)
+- [ ] 07-02-PLAN.md — Full UIScene HUD: health bar, kill/level text, district banner, You Died overlay
 **UI hint:** yes
 
 ---
@@ -150,4 +153,4 @@ Plans:
 | 4. Player Entity & Camera | 0/? | Not started | - |
 | 5. Combat System | 0/3 | Not started | - |
 | 6. Enemy Entities | 2/2 | Complete | 2026-05-16 |
-| 7. Districts, Spawner & HUD | 0/? | Not started | - |
+| 7. Districts, Spawner & HUD | 0/2 | Ready to execute | - |
