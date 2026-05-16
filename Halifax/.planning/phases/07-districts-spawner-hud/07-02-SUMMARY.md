@@ -1,0 +1,53 @@
+---
+phase: 07-districts-spawner-hud
+plan: 02
+subsystem: hud
+tags: [hud, health-bar, kill-counter, district-banner, you-died, respawn]
+key-files:
+  created:
+    - src/scenes/UIScene.js
+  modified:
+    - src/scenes/UIScene.js
+metrics:
+  lines_added: 260
+  lines_modified: 0
+  files_changed: 1
+---
+
+# Phase 7, Plan 02 — Full HUD Implementation — SUMMARY
+
+## What Was Built
+
+Replaced the empty UIScene stub with a complete HUD implementation: animated health bar with ghost bar tween, kill counter + level text, district name banner with alpha tween, and You Died overlay with Respawn button.
+
+## Commit Summary
+
+1. **Not yet committed** — This plan is pending human verification checkpoint. All code changes are in the working tree.
+
+## Deviations
+
+None. All 9 planned changes were implemented exactly as specified in the plan file.
+
+## Self-Check: PASSED
+
+- [x] UIScene.js contains all four HUD components (health bar, kill/level text, district banner, You Died overlay)
+- [x] All four registry.events.on() listeners present (changedata-hp, changedata-kills, changedata-districtName, changedata-playerDied)
+- [x] All four registry.events.off() shutdown cleanups present
+- [x] Ghost bar: delay: 400, duration: 600, ghost: value target
+- [x] Green bar: fillStyle(0x00cc66, 1), snaps immediately on HP change
+- [x] Orange ghost bar: fillStyle(0xff8800, 0.7)
+- [x] Banner: hold: 1400, yoyo: true, alpha 0→1→0
+- [x] Respawn button: add.text().setInteractive() (not Graphics)
+- [x] Respawn handler calls scene.get('World').respawn()
+- [x] No this.input.enabled = false anywhere
+- [x] No this.cameras.main.startFollow
+- [x] Level formula: Math.floor(kills / 15) + 1
+- [x] Dark overlay: rectangle W×H at screen center, alpha 0.75
+
+## Issues Encountered
+
+None. All edits applied cleanly with no conflicts.
+
+## Pending Actions
+
+**Human verification required** before committing. See verification steps in PLAN.md section `checkpoint:human-verify`.
