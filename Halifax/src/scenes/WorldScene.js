@@ -6,11 +6,18 @@
 //   if (!this.anims.exists('key')) { ... }
 // Phaser's animation manager is global and survives scene restarts. Without the guard,
 // restarting this scene will throw "Animation with key X already exists".
-import { WORLD_W, WORLD_H, MELEE_DAMAGE, BULLET_DAMAGE } from '../constants.js';
+import {
+  WORLD_W, WORLD_H, MELEE_DAMAGE, BULLET_DAMAGE,
+  ENEMY_BULLET_DAMAGE, SPAWN_MIN_DIST, ENEMY_ACTIVE_RANGE, ZOMBIE_CONTACT_DPS,
+} from '../constants.js';
 import MeleeAttack from '../combat/MeleeAttack.js';
 import Projectile from '../combat/Projectile.js';
 import { hitFlash, floatNumber } from '../combat/CombatFeedback.js';
 import Player from '../entities/Player.js';
+import ZombieEnemy from '../entities/ZombieEnemy.js';
+import RobotEnemy from '../entities/RobotEnemy.js';
+import AlienEnemy from '../entities/AlienEnemy.js';
+import EnemyProjectile from '../combat/EnemyProjectile.js';
 import {
   DEFAULT_PLAYER_RADIUS,
   createBuildingCollisionIndex,
@@ -32,10 +39,14 @@ export default class WorldScene extends Phaser.Scene {
     this.spawnPoint     = null;
     this.meleeAttack    = null;
     this.projectile     = null;
-    this.enemies        = [];
-    this.dummyEnemies   = [];
-    this.keyF           = null;
-    this.keySpace       = null;
+    this.enemies              = [];
+    this.zombieGroup          = null;
+    this.robotGroup           = null;
+    this.alienGroup           = null;
+    this.enemyBulletPool      = null;
+    this._zombieContactAccum  = 0; // accumulator for 10 dmg/s contact damage (ENMY-02)
+    this.keyF                 = null;
+    this.keySpace             = null;
   }
 
   create() {
@@ -70,7 +81,7 @@ export default class WorldScene extends Phaser.Scene {
     this.keyF     = this.input.keyboard.addKey('F');
     this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
 
-    // Phase 5: Ranged fire on left-click
+     // Phase 5: Ranged fire on left-click
     this.input.on('pointerdown', (pointer) => {
       if (!this.projectile) return; // guard — projectile not ready until worker resolves
       if (!pointer.leftButtonDown()) return;
@@ -86,6 +97,7 @@ export default class WorldScene extends Phaser.Scene {
     // Worker path is relative to index.html / server root -- NOT to this file.
     // RESEARCH.md Pitfall 1: do NOT use './map/osmWorker.js' or '../map/osmWorker.js'.
     const worker = new Worker('src/map/osmWorker.js');
+
 
     worker.onmessage = (event) => {
       if (event.data.error) {
@@ -119,39 +131,87 @@ export default class WorldScene extends Phaser.Scene {
       // circleIntersectsBuildings — no physics.add.overlap(bulletGroup, buildingGroup) needed.
       // No this.buildingGroup exists in WorldScene; Phase 4 uses a custom geometry index only.
 
-      // Dummy enemy for Phase 5 smoke-testing (Phase 6 replaces this.enemies with real group)
-      // 'zoimbie1_stand.png' — canonical typo spelling from spritesheet_characters.xml
-      const dummySprite = this.physics.add.sprite(
-        this.spawnPoint.x + 55, this.spawnPoint.y,
-        'topdown', 'zoimbie1_stand.png'
-      );
-      this.dummyEnemies = [{
-        get x() { return dummySprite.x; },
-        get y() { return dummySprite.y; },
-        hp: 100,
-        sprite: dummySprite,
-        takeDamage(amount) {
-          // takeDamage ONLY decrements hp — feedback (hitFlash, floatNumber) is called
-          // by WorldScene at each call site (melee dispatch and bullet-enemy overlap).
-          // This matches the Phase 6 enemy API contract (real enemies won't embed feedback).
-          this.hp -= amount;
-          if (this.hp < 0) this.hp = 0;
-        },
-      }];
-      this.enemies = this.dummyEnemies; // Phase 6 replaces this assignment
+      // Phase 6: Real enemy physics groups — manual pool (NOT classType, see RESEARCH Pitfall 2)
+      // classType would call new ZombieEnemy() with 0 args — constructor requires (scene, x, y)
+      this.zombieGroup     = this.physics.add.group({ allowGravity: false, maxSize: 100 });
+      this.robotGroup      = this.physics.add.group({ allowGravity: false, maxSize: 100 });
+      this.alienGroup      = this.physics.add.group({ allowGravity: false, maxSize: 100 });
+      this.enemyBulletPool = new EnemyProjectile(this);
 
-      // Phase 5: bullet-enemy overlap (dummy enemies use physics sprites)
+      this.registry.set('kills', 0);
+      this.spawnInitialEnemies();
+
+      // Player bullet vs zombie group (RANG-03 + FDBK-01 + FDBK-02)
       this.physics.add.overlap(
         this.projectile.bulletGroup,
-        dummySprite,
-        (bullet, _enemy) => {
+        this.zombieGroup,
+        (bullet, enemySprite) => {
           if (!bullet.active) return;
           bullet.disableBody(true, true);
-          const enemy = this.dummyEnemies[0];
-          enemy.takeDamage(BULLET_DAMAGE); // RANG-03: 15 damage on bullet hit
-          // FDBK-01 + FDBK-02: feedback at ranged call site — NOT inside takeDamage
-          hitFlash(enemy.sprite, this, 120);
-          floatNumber(this, enemy.sprite.x, enemy.sprite.y - 20, BULLET_DAMAGE);
+          const enemy = enemySprite.enemyRef;
+          if (!enemy || !enemy.isAlive()) return;
+          enemy.takeDamage(BULLET_DAMAGE);
+          hitFlash(enemySprite, this, 120);
+          floatNumber(this, enemySprite.x, enemySprite.y - 20, BULLET_DAMAGE);
+          if (!enemy.isAlive()) {
+            enemy.die();
+            this.registry.inc('kills', 1);
+          }
+        },
+        null,
+        this
+      );
+
+      // Player bullet vs robot group
+      this.physics.add.overlap(
+        this.projectile.bulletGroup,
+        this.robotGroup,
+        (bullet, enemySprite) => {
+          if (!bullet.active) return;
+          bullet.disableBody(true, true);
+          const enemy = enemySprite.enemyRef;
+          if (!enemy || !enemy.isAlive()) return;
+          enemy.takeDamage(BULLET_DAMAGE);
+          hitFlash(enemySprite, this, 120);
+          floatNumber(this, enemySprite.x, enemySprite.y - 20, BULLET_DAMAGE);
+          if (!enemy.isAlive()) {
+            enemy.die();
+            this.registry.inc('kills', 1);
+          }
+        },
+        null,
+        this
+      );
+
+      // Player bullet vs alien group
+      this.physics.add.overlap(
+        this.projectile.bulletGroup,
+        this.alienGroup,
+        (bullet, enemySprite) => {
+          if (!bullet.active) return;
+          bullet.disableBody(true, true);
+          const enemy = enemySprite.enemyRef;
+          if (!enemy || !enemy.isAlive()) return;
+          enemy.takeDamage(BULLET_DAMAGE);
+          hitFlash(enemySprite, this, 120);
+          floatNumber(this, enemySprite.x, enemySprite.y - 20, BULLET_DAMAGE);
+          if (!enemy.isAlive()) {
+            enemy.die();
+            this.registry.inc('kills', 1);
+          }
+        },
+        null,
+        this
+      );
+
+      // Enemy bullet vs player (robot attacks — ENMY-03)
+      this.physics.add.overlap(
+        this.enemyBulletPool.bulletGroup,
+        this.player.sprite,
+        (enemyBullet, _playerSprite) => {
+          if (!enemyBullet.active) return;
+          enemyBullet.disableBody(true, true);
+          this.player.takeDamage(ENEMY_BULLET_DAMAGE);
         },
         null,
         this
@@ -239,10 +299,127 @@ export default class WorldScene extends Phaser.Scene {
     this.debugGraphics = gfx;
   }
 
+  /**
+   * Spawn an enemy of the given type at world position (x, y).
+   * Manual pool: creates instance, adds sprite to physics group, sets enemyRef back-reference.
+   * Returns enemy instance or null if x/y is invalid.
+   * ENMY-08: type is 'zombie' | 'robot' | 'alien'
+   */
+  spawnEnemy(type, x, y) {
+    const map = {
+      zombie: { group: this.zombieGroup, Cls: ZombieEnemy },
+      robot:  { group: this.robotGroup,  Cls: RobotEnemy  },
+      alien:  { group: this.alienGroup,  Cls: AlienEnemy  },
+    };
+    const entry = map[type];
+    if (!entry) return null;
+    const enemy = new entry.Cls(this, x, y);
+    entry.group.add(enemy.sprite);
+    // Back-reference lets overlap callbacks reach the enemy instance from the sprite
+    enemy.sprite.enemyRef = enemy;
+    return enemy;
+  }
+
+  /**
+   * Spawn initial Downtown zombies for Phase 6 smoke test.
+   * ENMY-01: each zombie must be >= SPAWN_MIN_DIST (400px) from player position.
+   * ENMY-08: Downtown only spawns zombies in Phase 6.
+   */
+  spawnInitialEnemies() {
+    const px = this.spawnPoint ? this.spawnPoint.x : 3800;
+    const py = this.spawnPoint ? this.spawnPoint.y : 2700;
+
+    // Candidate positions scattered around Downtown center
+    const candidates = [
+      { x: px + 500, y: py },
+      { x: px - 500, y: py + 100 },
+      { x: px + 300, y: py - 450 },
+      { x: px - 250, y: py - 500 },
+      { x: px + 600, y: py + 400 },
+      { x: px - 600, y: py - 300 },
+      { x: px + 100, y: py + 600 },
+      { x: px - 400, y: py + 500 },
+    ];
+
+    let spawned = 0;
+    for (const pos of candidates) {
+      if (spawned >= 5) break;
+      const dist = Phaser.Math.Distance.Between(px, py, pos.x, pos.y);
+      if (dist < SPAWN_MIN_DIST) continue;
+      // Clamp within world bounds (WORLD_W x WORLD_H)
+      const cx = Phaser.Math.Clamp(pos.x, 50, WORLD_W - 50);
+      const cy = Phaser.Math.Clamp(pos.y, 50, WORLD_H - 50);
+      this.spawnEnemy('zombie', cx, cy);
+      spawned++;
+    }
+    console.log(`Phase 6: spawned ${spawned} Downtown zombies`);
+  }
+
+  /**
+   * Returns flat array of active enemy instances within ENEMY_ACTIVE_RANGE of player.
+   * Enemies beyond ENEMY_ACTIVE_RANGE are frozen (disableBody) to skip AI ticks.
+   * Called once per frame in update() — result stored in this.enemies each frame.
+   * ENMY-07: spatial activation gate.
+   */
+  getAllActiveEnemies() {
+    if (!this.player) return [];
+    const active = [];
+    const px = this.player.sprite.x;
+    const py = this.player.sprite.y;
+    for (const group of [this.zombieGroup, this.robotGroup, this.alienGroup]) {
+      if (!group) continue;
+      group.children.each(sprite => {
+        const enemy = sprite.enemyRef;
+        if (!enemy) return;
+        const dist = Phaser.Math.Distance.Between(px, py, sprite.x, sprite.y);
+        if (dist > ENEMY_ACTIVE_RANGE) {
+          if (sprite.active) {
+            sprite.disableBody(true, true); // freeze and hide
+            sprite.setActive(false);
+          }
+        } else {
+          if (!sprite.active) {
+            sprite.enableBody(true, sprite.x, sprite.y, true, true);
+            sprite.setActive(true);
+          }
+          active.push(enemy);
+        }
+      });
+    }
+    return active;
+  }
+
   update(_time, delta) {
     if (!this.player) return;
     this.pointer.updateWorldPoint(this.cameras.main);
     this.player.update(this.wasd, this.pointer, this.collisionIndex, delta);
+
+    // Phase 6: Spatial gate + AI update for all active enemies (ENMY-07 + ENMY-05)
+    const activeEnemies = this.getAllActiveEnemies();
+    this.enemies = activeEnemies; // keep this.enemies current for melee dispatch
+
+    for (const enemy of activeEnemies) {
+      enemy.update(delta, this.player, this.collisionIndex, activeEnemies);
+    }
+
+    // Zombie contact damage: 10 dmg/s accumulator (ZOMBIE_CONTACT_DPS)
+    // Only applies when zombie is in ATTACK state and within attackRadius (30px) of player
+    for (const enemy of activeEnemies) {
+      if (!(enemy instanceof ZombieEnemy)) continue;
+      if (enemy.state !== 'ATTACK') continue;
+      const dist = Phaser.Math.Distance.Between(
+        this.player.sprite.x, this.player.sprite.y,
+        enemy.sprite.x, enemy.sprite.y
+      );
+      if (dist < enemy.config.attackRadius) {
+        this._zombieContactAccum += ZOMBIE_CONTACT_DPS * (delta / 1000);
+        if (this._zombieContactAccum >= 1) {
+          const dmg = Math.floor(this._zombieContactAccum);
+          this._zombieContactAccum -= dmg;
+          this.player.takeDamage(dmg);
+        }
+      }
+    }
 
     // Phase 5: Melee input — JustDown fires once per keypress regardless of hold duration
     if (this.meleeAttack && (
@@ -265,6 +442,9 @@ export default class WorldScene extends Phaser.Scene {
 
     // Phase 5: Projectile per-frame distance tracking, range kill, and building collision
     if (this.projectile) this.projectile.update(delta, this.collisionIndex);
+
+    // Phase 6: Enemy bullet per-frame tracking (range kill, building collision) — ENMY-03
+    if (this.enemyBulletPool) this.enemyBulletPool.update(delta, this.collisionIndex);
 
     if (this.debugGraphics && this.player) {
       this.debugGraphics.clear();
