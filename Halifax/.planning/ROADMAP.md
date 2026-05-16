@@ -98,7 +98,11 @@ Plans:
   3. Any hit on an enemy triggers a white/red tint flash for ~120ms and a floating damage number that rises and fades over 800ms
   4. A melee impact sound plays on melee hit and a gunshot sound plays on ranged fire, both with audible response under 50ms
   5. Enemy hit flash and floating damage numbers work correctly on dummy enemy objects (enemies can be absent; feedback logic is independently testable)
-**Plans:** TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 05-01-PLAN.md — Add combat constants + create MeleeAttack.js and CombatFeedback.js
+- [ ] 05-02-PLAN.md — Create Projectile.js (physics pool, fireAt, distance tracking)
+- [ ] 05-03-PLAN.md — Wire combat into WorldScene: imports, input, dummy enemy, overlaps, update loop
 **UI hint:** no
 
 ---
@@ -141,6 +145,6 @@ Plans:
 | 2. Coordinate Transform & OSM Parse | 1/1 | Complete | 2026-05-15 |
 | 3. Map Render | 0/1 | Not started | - |
 | 4. Player Entity & Camera | 0/? | Not started | - |
-| 5. Combat System | 0/? | Not started | - |
+| 5. Combat System | 0/3 | Not started | - |
 | 6. Enemy Entities | 0/? | Not started | - |
 | 7. Districts, Spawner & HUD | 0/? | Not started | - |
