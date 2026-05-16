@@ -34,3 +34,41 @@ export const ENEMY_BULLET_DAMAGE   = 15;   // HP dealt to player on robot bullet
 export const SPAWN_MIN_DIST        = 400;  // px minimum spawn distance from player — ENMY-01
 export const ENEMY_ACTIVE_RANGE    = 1200; // px enemies beyond this are frozen — ENMY-07
 export const ZOMBIE_CONTACT_DPS    = 10;   // damage per second on zombie contact — ENMY-02
+
+// Districts — Phase 7 (DIST-01, DIST-02, DIST-03, ENMY-08)
+// Geometry: 2×2 quadrant split at x=4500, y=3000
+// Verified: spawn (3800, 2700) falls in Downtown quadrant
+// Unlock state is NOT stored here — WorldScene owns _unlockedDistricts Set to avoid
+// ES module mutation persisting across scene restarts (RESEARCH pitfall 2).
+export const DISTRICTS = [
+  {
+    id: 'downtown',
+    name: 'Downtown',
+    x1: 0,    y1: 0,    x2: 4500, y2: 3000,
+    killThreshold: 0,
+    enemies: [{ type: 'zombie', count: 5 }],
+  },
+  {
+    id: 'northEnd',
+    name: 'North End',
+    x1: 4500, y1: 0,    x2: 7566, y2: 3000,
+    killThreshold: 10,
+    enemies: [{ type: 'zombie', count: 3 }, { type: 'robot', count: 3 }],
+  },
+  {
+    id: 'southEnd',
+    name: 'South End',
+    x1: 0,    y1: 3000, x2: 4500, y2: 5730,
+    killThreshold: 25,
+    enemies: [{ type: 'robot', count: 5 }],
+  },
+  {
+    id: 'waterfront',
+    name: 'Waterfront',
+    x1: 4500, y1: 3000, x2: 7566, y2: 5730,
+    killThreshold: 45,
+    enemies: [{ type: 'robot', count: 3 }, { type: 'alien', count: 3 }],
+  },
+];
+
+export const DOWNTOWN_SPAWN = { x: 3800, y: 2700 };
