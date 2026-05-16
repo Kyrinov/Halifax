@@ -6,8 +6,17 @@
 //   if (!this.anims.exists('key')) { ... }
 // Phaser's animation manager is global and survives scene restarts. Without the guard,
 // restarting this scene will throw "Animation with key X already exists".
-import { WORLD_W, WORLD_H } from '../constants.js';
+import { WORLD_W, WORLD_H, MELEE_DAMAGE, BULLET_DAMAGE } from '../constants.js';
+import MeleeAttack from '../combat/MeleeAttack.js';
+import Projectile from '../combat/Projectile.js';
+import { hitFlash, floatNumber } from '../combat/CombatFeedback.js';
 import Player from '../entities/Player.js';
+import {
+  DEFAULT_PLAYER_RADIUS,
+  createBuildingCollisionIndex,
+  findSafeSpawn,
+  sanitizeRoads,
+} from '../map/geometry.js';
 
 export default class WorldScene extends Phaser.Scene {
   constructor() {
@@ -17,7 +26,16 @@ export default class WorldScene extends Phaser.Scene {
     this.buildings = null;
     this.mapTexture = null;
     this.player        = null;
-    this.buildingGroup = null;
+    this.collisionIndex = null;
+    this.debugGraphics  = null;
+    this.debugEnabled   = false;
+    this.spawnPoint     = null;
+    this.meleeAttack    = null;
+    this.projectile     = null;
+    this.enemies        = [];
+    this.dummyEnemies   = [];
+    this.keyF           = null;
+    this.keySpace       = null;
   }
 
   create() {
@@ -37,9 +55,7 @@ export default class WorldScene extends Phaser.Scene {
 
     // Clamp camera to world edges -- prevents black void at boundaries
     this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H);
-
-    // Phase 4: Player entity — created before Worker fires so collider can register in onmessage
-    this.player = new Player(this, 3800, 2700);
+    this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
 
     // Phase 4: WASD input bindings
     this.wasd = this.input.keyboard.addKeys({
@@ -50,8 +66,21 @@ export default class WorldScene extends Phaser.Scene {
     });
     this.pointer = this.input.activePointer;
 
-    // Phase 4: Camera follows player with 0.1 lerp; setBounds() above still clamps at world edges
-    this.cameras.main.startFollow(this.player.sprite, false, 0.1, 0.1);
+    // Phase 5: Combat input — discrete action keys (JustDown prevents repeated fire while held)
+    this.keyF     = this.input.keyboard.addKey('F');
+    this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+
+    // Phase 5: Ranged fire on left-click
+    this.input.on('pointerdown', (pointer) => {
+      if (!this.projectile) return; // guard — projectile not ready until worker resolves
+      if (!pointer.leftButtonDown()) return;
+      pointer.updateWorldPoint(this.cameras.main); // MUST call before reading worldX/worldY
+      const angle = Phaser.Math.Angle.Between(
+        this.player.sprite.x, this.player.sprite.y,
+        pointer.worldX, pointer.worldY
+      );
+      this.projectile.fireAt(this.player.sprite.x, this.player.sprite.y, angle);
+    });
 
     // Phase 2: Spawn OSM Worker after Phaser finishes loading all assets.
     // Worker path is relative to index.html / server root -- NOT to this file.
@@ -63,28 +92,70 @@ export default class WorldScene extends Phaser.Scene {
         console.error('OSM parse failed:', event.data.error);
         return;
       }
-      this.roads = event.data.roads;
+      this.roads = sanitizeRoads(event.data.roads, WORLD_W, WORLD_H);
       this.buildings = event.data.buildings;
+      this.collisionIndex = createBuildingCollisionIndex(this.buildings);
+      this.spawnPoint = findSafeSpawn(
+        { x: 3800, y: 2700 },
+        this.collisionIndex,
+        DEFAULT_PLAYER_RADIUS,
+        WORLD_W,
+        WORLD_H
+      );
       console.log('OSM parsed:', (this.roads || []).length, 'roads,', (this.buildings || []).length, 'buildings');
       this.renderMap();
 
-      // Phase 4: Building AABB collision bodies
-      // Zone is a zero-texture GameObject; physics.add.existing(zone, true) makes it a static physics body
-      this.buildingGroup = this.physics.add.staticGroup();
-      for (const b of this.buildings) {
-        const xs   = b.points.map(p => p.x);
-        const ys   = b.points.map(p => p.y);
-        const minX = Math.min(...xs), maxX = Math.max(...xs);
-        const minY = Math.min(...ys), maxY = Math.max(...ys);
-        const w    = maxX - minX,     h    = maxY - minY;
-        if (w < 1 || h < 1) continue;
-        const cx   = minX + w / 2,   cy   = minY + h / 2;
-        const zone = this.add.zone(cx, cy, w, h);
-        this.physics.add.existing(zone, true);
-        this.buildingGroup.add(zone);
-      }
-      this.physics.add.collider(this.player.sprite, this.buildingGroup);
-      console.log('Building collision bodies created:', this.buildingGroup.getLength());
+      // Phase 4 repair: create the player after building footprints are indexed so spawn is never inside collision.
+      this.player = new Player(this, this.spawnPoint.x, this.spawnPoint.y);
+      this.cameras.main.centerOn(this.spawnPoint.x, this.spawnPoint.y);
+      this.cameras.main.startFollow(this.player.sprite, false, 0.1, 0.1);
+      console.log('Building footprint collision indexed:', this.collisionIndex.colliders.length, 'spawn:', this.spawnPoint);
+      this.drawCollisionDebug();
+
+      // Phase 5: Combat system setup — after player and collisionIndex exist
+      this.meleeAttack = new MeleeAttack();
+      this.projectile  = new Projectile(this);
+      // Building collision is handled inside Projectile.update(delta, collisionIndex) via
+      // circleIntersectsBuildings — no physics.add.overlap(bulletGroup, buildingGroup) needed.
+      // No this.buildingGroup exists in WorldScene; Phase 4 uses a custom geometry index only.
+
+      // Dummy enemy for Phase 5 smoke-testing (Phase 6 replaces this.enemies with real group)
+      // 'zoimbie1_stand.png' — canonical typo spelling from spritesheet_characters.xml
+      const dummySprite = this.physics.add.sprite(
+        this.spawnPoint.x + 80, this.spawnPoint.y,
+        'topdown', 'zoimbie1_stand.png'
+      );
+      this.dummyEnemies = [{
+        get x() { return dummySprite.x; },
+        get y() { return dummySprite.y; },
+        hp: 100,
+        sprite: dummySprite,
+        takeDamage(amount) {
+          // takeDamage ONLY decrements hp — feedback (hitFlash, floatNumber) is called
+          // by WorldScene at each call site (melee dispatch and bullet-enemy overlap).
+          // This matches the Phase 6 enemy API contract (real enemies won't embed feedback).
+          this.hp -= amount;
+          if (this.hp < 0) this.hp = 0;
+        },
+      }];
+      this.enemies = this.dummyEnemies; // Phase 6 replaces this assignment
+
+      // Phase 5: bullet-enemy overlap (dummy enemies use physics sprites)
+      this.physics.add.overlap(
+        this.projectile.bulletGroup,
+        dummySprite,
+        (bullet, _enemy) => {
+          this.projectile.bulletGroup.killAndHide(bullet);
+          bullet.body.stop();
+          const enemy = this.dummyEnemies[0];
+          enemy.takeDamage(BULLET_DAMAGE); // RANG-03: 15 damage on bullet hit
+          // FDBK-01 + FDBK-02: feedback at ranged call site — NOT inside takeDamage
+          hitFlash(enemy.sprite, this, 120);
+          floatNumber(this, enemy.sprite.x, enemy.sprite.y - 20, BULLET_DAMAGE);
+        },
+        null,
+        this
+      );
     };
 
     worker.onerror = (err) => {
@@ -141,9 +212,66 @@ export default class WorldScene extends Phaser.Scene {
     if (this.player) this.player.takeDamage(amount);
   }
 
-  update() {
+  toggleCollisionDebug() {
+    this.debugEnabled = !this.debugEnabled;
+    this.drawCollisionDebug();
+    return this.debugEnabled;
+  }
+
+  drawCollisionDebug() {
+    if (this.debugGraphics) {
+      this.debugGraphics.destroy();
+      this.debugGraphics = null;
+    }
+    if (!this.debugEnabled || !this.collisionIndex) return;
+
+    const gfx = this.add.graphics();
+    gfx.lineStyle(1, 0x00ff88, 0.35);
+    for (const collider of this.collisionIndex.colliders) {
+      gfx.strokePoints(collider.points, true, true);
+    }
+
+    if (this.spawnPoint) {
+      gfx.lineStyle(2, 0xffff00, 0.9);
+      gfx.strokeCircle(this.spawnPoint.x, this.spawnPoint.y, DEFAULT_PLAYER_RADIUS);
+    }
+
+    this.debugGraphics = gfx;
+  }
+
+  update(_time, delta) {
     if (!this.player) return;
     this.pointer.updateWorldPoint(this.cameras.main);
-    this.player.update(this.wasd, this.pointer);
+    this.player.update(this.wasd, this.pointer, this.collisionIndex, delta);
+
+    // Phase 5: Melee input — JustDown fires once per keypress regardless of hold duration
+    if (this.meleeAttack && (
+      Phaser.Input.Keyboard.JustDown(this.keyF) ||
+      Phaser.Input.Keyboard.JustDown(this.keySpace)
+    )) {
+      // Snapshot hp BEFORE attempt() so we can detect which enemies were hit.
+      // attempt() is called ONCE with the full array — calling it per-enemy would trigger
+      // the 500ms cooldown guard on the second iteration, silently skipping all but the first.
+      const hpBefore = this.enemies.map(e => e.hp);
+      this.meleeAttack.attempt(this, this.player, this.enemies); // MLEE-01,02,03,04
+      for (let i = 0; i < this.enemies.length; i++) {
+        if (this.enemies[i].hp < hpBefore[i]) {
+          // Enemy was hit — apply feedback at this call site (NOT inside takeDamage)
+          hitFlash(this.enemies[i].sprite, this, 120);                                          // FDBK-01
+          floatNumber(this, this.enemies[i].sprite.x, this.enemies[i].sprite.y - 20, MELEE_DAMAGE); // FDBK-02
+        }
+      }
+    }
+
+    // Phase 5: Projectile per-frame distance tracking, range kill, and building collision
+    if (this.projectile) this.projectile.update(delta, this.collisionIndex);
+
+    if (this.debugGraphics && this.player) {
+      this.debugGraphics.clear();
+      this.debugEnabled = true;
+      this.drawCollisionDebug();
+      this.debugGraphics.lineStyle(2, 0xff4444, 0.9);
+      this.debugGraphics.strokeCircle(this.player.sprite.x, this.player.sprite.y, this.player.radius);
+    }
   }
 }

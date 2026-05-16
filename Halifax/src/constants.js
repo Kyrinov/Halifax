@@ -12,3 +12,17 @@ export const BOUNDS = {
 };
 
 export const PLAYER_SPEED = 200;  // px/s top-down movement speed
+
+// Combat — Melee
+export const MELEE_RANGE       = 70;   // px — MLEE-02
+export const MELEE_ARC_DEG     = 45;   // degrees (half-arc) — MLEE-02
+export const MELEE_COOLDOWN_MS = 500;  // ms — MLEE-03
+export const MELEE_DAMAGE      = 25;   // HP — MLEE-04
+
+// Combat — Ranged
+export const BULLET_SPEED      = 600;  // px/s
+export const BULLET_RANGE      = 600;  // px — RANG-03
+export const BULLET_DAMAGE     = 15;   // HP — RANG-03
+
+// Combat — Feedback
+export const HIT_FLASH_MS      = 120;  // ms — FDBK-01
