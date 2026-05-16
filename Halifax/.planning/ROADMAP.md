@@ -117,7 +117,10 @@ Plans:
   3. No two enemies stack on the same position — separation steering visibly pushes overlapping enemies apart
   4. Enemy instances come from `physics.add.group({ classType, maxSize: 100 })` pools; enemies beyond 1200px of the player are inactive (not ticking AI)
   5. Enemies are blocked by building bodies — they do not walk through walls
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 06-01-PLAN.md — BaseEnemy.js + ZombieEnemy.js + RobotEnemy.js + AlienEnemy.js + EnemyProjectile.js + constants
+- [ ] 06-02-PLAN.md — WorldScene wiring: groups, spawner, overlap colliders, AI update loop, contact damage
 **UI hint:** no
 
 ---
@@ -146,5 +149,5 @@ Plans:
 | 3. Map Render | 0/1 | Not started | - |
 | 4. Player Entity & Camera | 0/? | Not started | - |
 | 5. Combat System | 0/3 | Not started | - |
-| 6. Enemy Entities | 0/? | Not started | - |
+| 6. Enemy Entities | 0/2 | Not started | - |
 | 7. Districts, Spawner & HUD | 0/? | Not started | - |
