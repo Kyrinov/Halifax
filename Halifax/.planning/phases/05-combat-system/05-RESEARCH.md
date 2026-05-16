@@ -626,22 +626,13 @@ No user-supplied data processed as executable content; no network requests beyon
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Facing angle offset for arc check:**
-   - What we know: `player.sprite.rotation = Angle.Between(...) - PI/2` per Phase 4 implementation
-   - What's unclear: Whether the reconstructed facing angle `rotation + PI/2` is exact or has accumulated drift
-   - Recommendation: Add a debug draw (thin arc lines via `gfx.strokeCircle`) during Task smoke-test to visually verify the arc sector is positioned correctly
+1. **Facing angle offset for arc check:** RESOLVED — Plans adopt `rotation + PI/2` uniformly. Smoke-test in checkpoint task will visually verify the arc sector; fix is adjusting the offset constant if wrong.
 
-2. **buildingGroup availability at Projectile setup time:**
-   - What we know: `buildingGroup` is created in `worker.onmessage` (async, after `create()`)
-   - What's unclear: Whether `physics.add.overlap(bulletGroup, buildingGroup)` can be registered in `create()` before `buildingGroup` exists
-   - Recommendation: Register the bullet-building overlap INSIDE `worker.onmessage` alongside the existing collider registrations, not in `create()`
+2. **buildingGroup availability at Projectile setup time:** RESOLVED BY DESIGN — `physics.add.overlap(bulletGroup, buildingGroup)` is never used. Building collision is handled inside `Projectile.update(delta, collisionIndex)` via `circleIntersectsBuildings`, eliminating the timing question entirely.
 
-3. **Bullet pool size (maxSize: 20) sufficient:**
-   - What we know: Player fires on every left-click; 600px range at 600px/s = 1 second flight time
-   - What's unclear: Whether click-spamming can exhaust 20 bullets simultaneously
-   - Recommendation: 20 is enough — max theoretical simultaneous bullets is clicks-per-second × 1s flight. At 20 clicks/second (machine-gun clicking), pool is exact limit. Acceptable for v1; increase to 30 if needed.
+3. **Bullet pool size (maxSize: 20) sufficient:** RESOLVED — 20 is sufficient for v1. Max theoretical simultaneous bullets is ~20 at machine-gun click rate (1s flight time × 20 clicks/s). Acceptable; increase to 30 in v2 if needed.
 
 ---
 
