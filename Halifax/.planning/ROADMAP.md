@@ -13,7 +13,7 @@
 - [ ] **Phase 3: Map Render** — Visible Halifax street grid baked into a RenderTexture; camera can drag across the full world
 - [ ] **Phase 4: Player Entity & Camera** — Player sprite moves on the Halifax map with WASD, faces mouse, is blocked by buildings, and takes damage
 - [ ] **Phase 5: Combat System** — Player can melee and shoot; enemies react with hit flash, floating numbers, and sound
-- [ ] **Phase 6: Enemy Entities** — All three enemy types spawn, chase, attack, and die with pooled objects and separation steering
+- [x] **Phase 6: Enemy Entities** — All three enemy types spawn, chase, attack, and die with pooled objects and separation steering
 - [ ] **Phase 7: Districts, Spawner & HUD** — Districts unlock on kill threshold; HUD shows HP, kills, level; You Died overlay works
 
 ---
@@ -119,8 +119,8 @@ Plans:
   5. Enemies are blocked by building bodies — they do not walk through walls
 **Plans:** 2 plans
 Plans:
-- [ ] 06-01-PLAN.md — BaseEnemy.js + ZombieEnemy.js + RobotEnemy.js + AlienEnemy.js + EnemyProjectile.js + constants
-- [ ] 06-02-PLAN.md — WorldScene wiring: groups, spawner, overlap colliders, AI update loop, contact damage
+- [x] 06-01-PLAN.md — BaseEnemy.js + ZombieEnemy.js + RobotEnemy.js + AlienEnemy.js + EnemyProjectile.js + constants
+- [x] 06-02-PLAN.md — WorldScene wiring: groups, spawner, overlap colliders, AI update loop, contact damage
 **UI hint:** no
 
 ---
@@ -149,5 +149,5 @@ Plans:
 | 3. Map Render | 0/1 | Not started | - |
 | 4. Player Entity & Camera | 0/? | Not started | - |
 | 5. Combat System | 0/3 | Not started | - |
-| 6. Enemy Entities | 0/2 | Not started | - |
+| 6. Enemy Entities | 2/2 | Complete | 2026-05-16 |
 | 7. Districts, Spawner & HUD | 0/? | Not started | - |
