@@ -25,6 +25,12 @@ export default class Projectile {
     });
   }
 
+  _kill(bullet) {
+    bullet.distanceTravelled = 0;
+    bullet.body.stop();
+    bullet.disableBody(true, true);
+  }
+
   /**
    * Fire a bullet from (x, y) in the direction of angle (radians).
    * Retrieves from pool — silently drops if pool is exhausted (20 simultaneous bullets).
@@ -34,16 +40,17 @@ export default class Projectile {
    * @param {number} angle - direction in radians (Phaser.Math.Angle.Between result)
    */
   fireAt(x, y, angle) {
-    // Pass texture key explicitly — avoids missing-texture if defaultKey config ignored
     const bullet = this.bulletGroup.getFirstDead(true, x, y, 'laserBlue1');
     if (!bullet) return; // pool exhausted — silently drop; not an error
 
-    bullet.setActive(true).setVisible(true);
+    bullet.enableBody(true, x, y, true, true);
+    bullet.setDepth(20);
+    bullet.setScale(0.16);
+    bullet.setSize(8, 8, true);
 
-    // laserBlue1.png is 38x100px oriented vertically (facing up/north).
-    // If bullet visually flies sideways in browser, change to: angle + Math.PI / 2
-    // (Assumption A1 from RESEARCH.md — verify in first smoke-test)
-    bullet.setRotation(angle);
+    // laserBlue1.png (38x100) faces UP in its sprite frame (rotation=0 faces right).
+    // Phaser rotation=0 = faces right. To align upward arrow with angle, add PI/2.
+    bullet.setRotation(angle + Math.PI / 2);
 
     bullet.setVelocity(
       Math.cos(angle) * BULLET_SPEED,
@@ -68,15 +75,13 @@ export default class Projectile {
 
       // RANG-04: building hit check — uses the geometry spatial grid, radius 4px matches bullet sprite
       if (collisionIndex && circleIntersectsBuildings(collisionIndex, bullet.x, bullet.y, 4)) {
-        this.bulletGroup.killAndHide(bullet);
-        bullet.body.stop(); // zero velocity so bullet doesn't drift if briefly re-enabled
+        this._kill(bullet);
         return;
       }
 
       bullet.distanceTravelled += BULLET_SPEED * (delta / 1000);
       if (bullet.distanceTravelled >= BULLET_RANGE) {
-        this.bulletGroup.killAndHide(bullet);
-        bullet.body.stop();
+        this._kill(bullet);
       }
     });
   }

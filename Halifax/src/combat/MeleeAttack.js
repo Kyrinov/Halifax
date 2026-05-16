@@ -36,8 +36,7 @@ export default class MeleeAttack {
   /**
    * Returns true if the target position is within the melee arc sector.
    * Arc: distance <= MELEE_RANGE (70px) AND angular diff from facing <= MELEE_ARC_DEG (45deg).
-   * Facing angle reconstruction: player.sprite.rotation = atan2(...) - PI/2 (set in Player.js).
-   * Reverse: facingAngle = player.sprite.rotation + PI/2.
+   * Facing angle matches player.sprite.rotation (set from Phaser.Math.Angle.Between in Player.js).
    * @param {Player} player    - Player instance
    * @param {number} targetX   - world X of target
    * @param {number} targetY   - world Y of target
@@ -49,12 +48,11 @@ export default class MeleeAttack {
     );
     if (dist > MELEE_RANGE) return false;
 
-    // MLEE-02: arc check — reconstruct geometric facing angle from stored rotation
+    // MLEE-02: arc check — compare target bearing to player facing angle
     const angleToTarget = Phaser.Math.Angle.Between(
       player.sprite.x, player.sprite.y, targetX, targetY
     );
-    // player.sprite.rotation = Angle.Between(...) - PI/2, so facing = rotation + PI/2
-    const facingAngle = player.sprite.rotation + Math.PI / 2;
+    const facingAngle = player.sprite.rotation;
     // Angle.Wrap normalizes to [-PI, PI]; RadToDeg then absolute value gives 0..180
     const diffDeg = Phaser.Math.RadToDeg(
       Math.abs(Phaser.Math.Angle.Wrap(angleToTarget - facingAngle))

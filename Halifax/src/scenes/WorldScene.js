@@ -122,7 +122,7 @@ export default class WorldScene extends Phaser.Scene {
       // Dummy enemy for Phase 5 smoke-testing (Phase 6 replaces this.enemies with real group)
       // 'zoimbie1_stand.png' — canonical typo spelling from spritesheet_characters.xml
       const dummySprite = this.physics.add.sprite(
-        this.spawnPoint.x + 80, this.spawnPoint.y,
+        this.spawnPoint.x + 55, this.spawnPoint.y,
         'topdown', 'zoimbie1_stand.png'
       );
       this.dummyEnemies = [{
@@ -145,8 +145,8 @@ export default class WorldScene extends Phaser.Scene {
         this.projectile.bulletGroup,
         dummySprite,
         (bullet, _enemy) => {
-          this.projectile.bulletGroup.killAndHide(bullet);
-          bullet.body.stop();
+          if (!bullet.active) return;
+          bullet.disableBody(true, true);
           const enemy = this.dummyEnemies[0];
           enemy.takeDamage(BULLET_DAMAGE); // RANG-03: 15 damage on bullet hit
           // FDBK-01 + FDBK-02: feedback at ranged call site — NOT inside takeDamage
