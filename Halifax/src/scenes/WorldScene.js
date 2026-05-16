@@ -436,6 +436,10 @@ export default class WorldScene extends Phaser.Scene {
           // Enemy was hit — apply feedback at this call site (NOT inside takeDamage)
           hitFlash(this.enemies[i].sprite, this, 120);                                          // FDBK-01
           floatNumber(this, this.enemies[i].sprite.x, this.enemies[i].sprite.y - 20, MELEE_DAMAGE); // FDBK-02
+          if (!this.enemies[i].isAlive()) {
+            this.enemies[i].die();
+            this.registry.inc('kills', 1);
+          }
         }
       }
     }
