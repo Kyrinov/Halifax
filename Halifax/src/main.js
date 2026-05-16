@@ -16,4 +16,5 @@ const config = {
   scene: [BootScene, PreloadScene, WorldScene, UIScene]
 };
 
-new Phaser.Game(config);
+window.game = new Phaser.Game(config);
+window.ws = () => window.game.scene.getScene('World');

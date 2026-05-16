@@ -145,14 +145,14 @@
 | FDBK-02 | Phase 5 | Pending |
 | FDBK-03 | Phase 5 | Pending |
 | FDBK-04 | Phase 5 | Pending |
-| ENMY-01 | Phase 6 | Pending |
-| ENMY-02 | Phase 6 | Pending |
-| ENMY-03 | Phase 6 | Pending |
-| ENMY-04 | Phase 6 | Pending |
-| ENMY-05 | Phase 6 | Pending |
-| ENMY-06 | Phase 6 | Pending |
-| ENMY-07 | Phase 6 | Pending |
-| ENMY-08 | Phase 6 | Pending |
+| ENMY-01 | Phase 6 | Complete |
+| ENMY-02 | Phase 6 | Complete |
+| ENMY-03 | Phase 6 | Complete |
+| ENMY-04 | Phase 6 | Complete |
+| ENMY-05 | Phase 6 | Complete |
+| ENMY-06 | Phase 6 | Complete |
+| ENMY-07 | Phase 6 | Complete |
+| ENMY-08 | Phase 6 | Complete |
 | DIST-01 | Phase 7 | Pending |
 | DIST-02 | Phase 7 | Pending |
 | DIST-03 | Phase 7 | Pending |
@@ -168,4 +168,4 @@
 
 ---
 *Requirements defined: 2026-05-15*
-*Last updated: 2026-05-15 after roadmap creation (7 phases)*
+*Last updated: 2026-05-16 after Phase 6 validation*

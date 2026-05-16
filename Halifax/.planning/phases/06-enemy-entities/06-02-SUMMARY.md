@@ -33,6 +33,8 @@ key-decisions:
   - "enemyBulletPool fires laserGreen1 silently — no gunshot sound for enemies (FDBK-04 is player-only)"
   - "Kill counter initialized as registry.set('kills', 0) in worker.onmessage before spawnInitialEnemies"
   - "Zombie contact damage uses _zombieContactAccum floor-based integer application (10 dmg/frame accumulation)"
+  - "Human verification debug helpers exposed for force-spawning robot/alien during Phase 6 validation"
+  - "Robot alert radius widened to 500px while firing range stays 350px so robots move before attacking"
 
 patterns-established:
   - "Enemy instantiation: new Cls(scene, x, y) + group.add(sprite) + sprite.enemyRef = enemy"
@@ -87,16 +89,20 @@ None - plan executed exactly as written.
 
 ## Issues Encountered
 
-None
+- Human verification found dead zombies could be re-enabled by the active-range gate, making them visible but undamageable at 0 HP. Fixed in `getAllActiveEnemies()` by skipping `!enemy.isAlive()`.
+- Human verification found force-spawned robots at +400px did not move because `alertRadius` matched `attackRadius` (350px). Fixed by widening robot `alertRadius` to 500px while leaving `attackRadius` at 350px.
 
 ## Next Phase Readiness
 
 Phase 6 complete. Ready for Phase 7 (Districts, Spawner & HUD) — districts unlock on kill threshold, HUD shows HP/kills/level/district, "You Died" overlay with respawn.
 
-## Checkpoint Required
+## Human Verification
 
-**human-verify**: All Phase 6 enemy functionality requires manual browser testing before proceeding. The checkpoint is blocking — please test the 9 verification steps below in the browser.
+**Status:** Approved 2026-05-16.
+
+Manual browser validation passed for zombies, robot projectiles, alien AoE, separation steering, force-spawn helpers, enemy death, and active-range behavior. Phase 6 is ready for Phase 7 planning.
 
 ---
 *Phase: 06-enemy-entities*
 *Completed: 2026-05-16*
+*Validated: 2026-05-16*

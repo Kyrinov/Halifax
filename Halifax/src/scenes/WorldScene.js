@@ -50,6 +50,16 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   create() {
+    window.halifaxWorld = this;
+    window.spawnRobot = () => {
+      if (!this.player) return null;
+      return this.spawnEnemy('robot', this.player.sprite.x + 400, this.player.sprite.y);
+    };
+    window.spawnAlien = () => {
+      if (!this.player) return null;
+      return this.spawnEnemy('alien', this.player.sprite.x + 150, this.player.sprite.y);
+    };
+
     // Phase 3: RenderTexture replaces the green rectangle background
     this.mapTexture = this.add.renderTexture(0, 0, WORLD_W, WORLD_H);
     this.mapTexture.setOrigin(0, 0);   // CRITICAL: default origin is (0.5,0.5); omitting shifts map by (WORLD_W/2, WORLD_H/2)
@@ -80,6 +90,8 @@ export default class WorldScene extends Phaser.Scene {
     // Phase 5: Combat input — discrete action keys (JustDown prevents repeated fire while held)
     this.keyF     = this.input.keyboard.addKey('F');
     this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.input.keyboard.on('keydown-R', () => window.spawnRobot());
+    this.input.keyboard.on('keydown-T', () => window.spawnAlien());
 
      // Phase 5: Ranged fire on left-click
     this.input.on('pointerdown', (pointer) => {
@@ -371,6 +383,7 @@ export default class WorldScene extends Phaser.Scene {
       group.children.each(sprite => {
         const enemy = sprite.enemyRef;
         if (!enemy) return;
+        if (!enemy.isAlive()) return;
         const dist = Phaser.Math.Distance.Between(px, py, sprite.x, sprite.y);
         if (dist > ENEMY_ACTIVE_RANGE) {
           if (sprite.active) {

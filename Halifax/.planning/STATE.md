@@ -2,21 +2,21 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: --phase
-status: unknown
-last_updated: "2026-05-16T20:12:39.024Z"
+current_phase: 7
+status: ready_to_plan
+last_updated: "2026-05-16T23:59:00-03:00"
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 12
   completed_plans: 12
-  percent: 100
+  percent: 86
 ---
 
 # Halifax — Project State
 
-**Last updated:** 2026-05-15
-**Current phase:** --phase
+**Last updated:** 2026-05-16
+**Current phase:** Phase 7 — Districts, Spawner & HUD
 **Milestone:** v1.0 — Walking + Combat
 
 ---
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** The player can freely wander a recognizable Halifax and fight enemies — the map must feel like Halifax, and combat must feel responsive.
-**Current focus:** Phase --phase — 4
+**Current focus:** Plan Phase 7 — Districts, Spawner & HUD
 
 ---
 
@@ -40,7 +40,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 | 4 | Player Entity & Camera | Ready to execute | 2/? |
 | 5 | Combat System | Not started | — |
 | 6 | Enemy Entities | Complete | 2/2 |
-| 7 | Districts, Spawner & HUD | Not started | — |
+| 7 | Districts, Spawner & HUD | Ready to plan | — |
 
 ---
 
@@ -50,11 +50,11 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 |--------|-------|
 | Phases defined | 7 |
 | Requirements mapped | 40 / 40 |
- | Phases completed | 4 / 7 |
- | Plans completed | 7 |
+| Phases completed | 6 / 7 |
+| Plans completed | 12 |
 
 ---
-| Phase --phase P06 | --duration | 35min tasks | --tasks files |
+| Phase 6 | Enemy Entities | 35min implementation + human verification | Validated 2026-05-16 |
 
 ## Accumulated Context
 
@@ -98,7 +98,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 
 ### Open Todos
 
-(Ready to execute Phase 4: Player Entity & Camera)
+(Ready to plan Phase 7: Districts, Spawner & HUD)
 
 ### Blockers
 
@@ -108,8 +108,8 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 
 ## Session Continuity
 
-**Last action:** Phase 3 execution complete — RenderTexture bake + arrow-key pan verified (2026-05-15)
-**Next action:** Run `/gsd-execute-phase 4` to execute Phase 4: Player Entity & Camera
+**Last action:** Phase 6 human verification complete — zombies, robots, aliens, separation, death, and force-spawn helpers verified (2026-05-16)
+**Next action:** Plan Phase 7: Districts, Spawner & HUD
 
 ---
 
@@ -120,3 +120,4 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 - 2026-05-15 — Project initialized; research completed; roadmap created (7 phases, 40 requirements)
 - 2026-05-15 — Phase 3 planned: RenderTexture bake + camera pan — 1 plan, verified, ready to execute
 - 2026-05-16 — Phase 6 complete: all three enemy types (Zombie/Robot/Alien), EnemyProjectile pool, WorldScene wiring — 5 Downtown zombies spawning, AI update loop, overlap colliders, spatial gate (1200px), separation steering, contact damage (10dmg/s)
+- 2026-05-16 — Phase 6 validation complete: fixed dead-enemy reactivation, added robot/alien force-spawn helpers, widened robot alert radius so robots chase before firing, and approved Phase 6 for Phase 7 planning

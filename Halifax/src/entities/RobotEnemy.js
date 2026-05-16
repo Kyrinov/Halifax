@@ -7,7 +7,7 @@ export const ROBOT_CONFIG = {
   speed:          130,                 // px/s — medium (ENMY-03)
   hp:             80,                  // ENMY-03
   radius:         14,
-  alertRadius:    350,                 // ENMY-03: alert and attack at same range
+  alertRadius:    500,                 // ENMY-03: chase before entering 350px firing range
   attackRadius:   350,
   attackInterval: 1500,               // ms between shots [ASSUMED]
 };
