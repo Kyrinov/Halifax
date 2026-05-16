@@ -2,21 +2,21 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 4
-status: ready-to-execute
-last_updated: "2026-05-15T18:00:00.000Z"
+current_phase: --phase
+status: unknown
+last_updated: "2026-05-16T20:12:39.024Z"
 progress:
   total_phases: 7
-  completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
-  percent: 43
+  completed_phases: 6
+  total_plans: 12
+  completed_plans: 12
+  percent: 100
 ---
 
 # Halifax — Project State
 
 **Last updated:** 2026-05-15
-**Current phase:** Phase 4 — Ready to execute
+**Current phase:** --phase
 **Milestone:** v1.0 — Walking + Combat
 
 ---
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** The player can freely wander a recognizable Halifax and fight enemies — the map must feel like Halifax, and combat must feel responsive.
-**Current focus:** Phase 4
+**Current focus:** Phase --phase — 4
 
 ---
 
@@ -39,7 +39,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 | 3 | Map Render | Complete | 1/1 |
 | 4 | Player Entity & Camera | Ready to execute | 2/? |
 | 5 | Combat System | Not started | — |
-| 6 | Enemy Entities | Not started | — |
+| 6 | Enemy Entities | Complete | 2/2 |
 | 7 | Districts, Spawner & HUD | Not started | — |
 
 ---
@@ -50,10 +50,11 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 |--------|-------|
 | Phases defined | 7 |
 | Requirements mapped | 40 / 40 |
-| Phases completed | 3 / 7 |
-| Plans completed | 5 |
+ | Phases completed | 4 / 7 |
+ | Plans completed | 7 |
 
 ---
+| Phase --phase P06 | --duration | 35min tasks | --tasks files |
 
 ## Accumulated Context
 
@@ -62,7 +63,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 - **Phaser 3.90.0 pinned** — CDN URL must use exact version string, not `@latest`
 - **Web Worker for OSM parse** — 14MB OSM XML parse stays off the main thread; Worker fetches `/map.osm`, parses the fixed OSM subset, and postMessages results back
 - **RenderTexture bake** — 6,000+ polylines drawn per frame would exhaust the 16ms budget; bake once in `create()`
-- **AABB collision for buildings** — downtown Halifax is mostly rectangular; Matter.js is unnecessary risk for Qwen
+- **Footprint collision for buildings** — player movement is blocked by building polygons, not AABBs, so sidewalks and angled footprints remain navigable
 - **Enemy object pools** — `physics.add.group({ classType, maxSize: 100 })` per type; spatial activation within 1200px
 - **UIScene parallel to GameScene** — fixed camera, no `setScrollFactor(0)` per object; state via `this.registry.set()`
 - **Zombie frame typo** — exact XML key is `zoimbie1_stand.png` (not "zombie")
@@ -90,6 +91,11 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 
 - [x] **Plan 03-01**: Replaced green rectangle with 7566x5730 RenderTexture baked from OSM data, arrow-key camera pan with edge clamping
 
+**Phase 6: Enemy Entities** — Complete
+
+- [x] **Plan 06-01**: BaseEnemy class with FSM + ZombieEnemy/RobotEnemy/AlienEnemy subclasses + EnemyProjectile pool + 6 enemy constants
+- [x] **Plan 06-02**: WorldScene wiring — 3 real enemy physics groups (replaced dummy enemy), spawnInitialEnemies (5 Downtown zombies), getAllActiveEnemies spatial gate, 4 overlap colliders, enemy AI tick loop, zombie contact damage accumulator (10dmg/s), enemyBulletPool per-frame tracking
+
 ### Open Todos
 
 (Ready to execute Phase 4: Player Entity & Camera)
@@ -113,3 +119,4 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 - 2026-05-15 — Phase 2 complete: fixed XML atlas preload, replaced Worker DOMParser dependency, verified `OSM parsed: 340 roads, 3575 buildings`
 - 2026-05-15 — Project initialized; research completed; roadmap created (7 phases, 40 requirements)
 - 2026-05-15 — Phase 3 planned: RenderTexture bake + camera pan — 1 plan, verified, ready to execute
+- 2026-05-16 — Phase 6 complete: all three enemy types (Zombie/Robot/Alien), EnemyProjectile pool, WorldScene wiring — 5 Downtown zombies spawning, AI update loop, overlap colliders, spatial gate (1200px), separation steering, contact damage (10dmg/s)
