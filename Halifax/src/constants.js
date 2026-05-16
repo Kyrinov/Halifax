@@ -26,3 +26,11 @@ export const BULLET_DAMAGE     = 15;   // HP — RANG-03
 
 // Combat — Feedback
 export const HIT_FLASH_MS      = 120;  // ms — FDBK-01
+
+// Combat — Enemy
+export const ENEMY_BULLET_SPEED    = 400;  // px/s robot bullet speed (slower than player 600)
+export const ENEMY_BULLET_RANGE    = 500;  // px robot bullet max range
+export const ENEMY_BULLET_DAMAGE   = 15;   // HP dealt to player on robot bullet hit — ENMY-03
+export const SPAWN_MIN_DIST        = 400;  // px minimum spawn distance from player — ENMY-01
+export const ENEMY_ACTIVE_RANGE    = 1200; // px enemies beyond this are frozen — ENMY-07
+export const ZOMBIE_CONTACT_DPS    = 10;   // damage per second on zombie contact — ENMY-02
