@@ -20,7 +20,7 @@
 - [ ] **PLYR-03**: Player sprite rotates to face mouse cursor direction at all times; facing persists when idle
 - [ ] **PLYR-04**: Player has 100 HP; takes damage from enemy melee contact and ranged attacks
 - [ ] **PLYR-05**: Player flashes red on taking damage (tint 150ms)
-- [ ] **PLYR-06**: Player is blocked by building AABB collision bodies
+- [ ] **PLYR-06**: Player is blocked by building footprint collision geometry
 
 ### Combat — Melee
 
@@ -94,6 +94,8 @@
 - **POLSH-02**: Muzzle flash sprite on ranged fire
 - **POLSH-03**: Screen red vignette overlay when HP < 30%
 - **POLSH-04**: Ambient city audio (crowd noise, traffic) per district
+- **POLSH-05**: Building footprint areas rendered with Roguelike City Pack tile sprites tiled to OSM bounding box; collision geometry unchanged
+- **POLSH-06**: Road footprint areas rendered wtih Roguelike City Pack tile sprites tiled to street lines; movement geometry unchanged
 
 ---
 
