@@ -137,8 +137,8 @@ Plans:
   5. When HP reaches 0, the "You Died" fullscreen overlay appears; pressing Respawn resets HP to 100 and teleports the player to Downtown start without freezing input
 **Plans:** 2 plans
 Plans:
-- [ ] 07-01-PLAN.md — District system, spawner redesign, registry sync, respawn (WorldScene + constants)
-- [ ] 07-02-PLAN.md — Full UIScene HUD: health bar, kill/level text, district banner, You Died overlay
+- [x] 07-01-PLAN.md — District system, spawner redesign, registry sync, respawn (WorldScene + constants)
+- [x] 07-02-PLAN.md — Full UIScene HUD: health bar, kill/level text, district banner, You Died overlay
 **UI hint:** yes
 
 ---

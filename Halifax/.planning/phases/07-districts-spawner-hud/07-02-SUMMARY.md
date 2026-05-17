@@ -30,6 +30,15 @@ None. All 9 planned changes were implemented exactly as specified in the plan fi
 
 ## Self-Check: PASSED
 
+## Human Verification: APPROVED
+
+All 5 HUD behaviors confirmed via browser testing (2026-05-16):
+1. Health bar visible and animates correctly on damage
+2. Kill count and level update live
+3. District banner fires exactly once per district (not on Downtown at start)
+4. You Died overlay appears when HP reaches 0
+5. Respawn resets HUD and player state without input blocking
+
 - [x] UIScene.js contains all four HUD components (health bar, kill/level text, district banner, You Died overlay)
 - [x] All four registry.events.on() listeners present (changedata-hp, changedata-kills, changedata-districtName, changedata-playerDied)
 - [x] All four registry.events.off() shutdown cleanups present
