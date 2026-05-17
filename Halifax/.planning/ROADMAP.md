@@ -153,4 +153,4 @@ Plans:
 | 4. Player Entity & Camera | 0/? | Not started | - |
 | 5. Combat System | 0/3 | Not started | - |
 | 6. Enemy Entities | 2/2 | Complete | 2026-05-16 |
-| 7. Districts, Spawner & HUD | 0/2 | Ready to execute | - |
+| 7. Districts, Spawner & HUD | 2/2 | Complete | - |

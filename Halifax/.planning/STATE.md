@@ -97,6 +97,11 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 - [x] **Plan 06-01**: BaseEnemy class with FSM + ZombieEnemy/RobotEnemy/AlienEnemy subclasses + EnemyProjectile pool + 6 enemy constants
 - [x] **Plan 06-02**: WorldScene wiring — 3 real enemy physics groups (replaced dummy enemy), spawnInitialEnemies (5 Downtown zombies), getAllActiveEnemies spatial gate, 4 overlap colliders, enemy AI tick loop, zombie contact damage accumulator (10dmg/s), enemyBulletPool per-frame tracking
 
+**Phase 7: Districts, Spawner & HUD** — Complete — Human verified 2026-05-16
+
+- [x] **Plan 07-01**: District system — DISTRICTS array, spawnDistrictEnemies(), _checkDistrict(), _checkDistrictUnlock(), registry sync at all damage/kill sites, WorldScene.respawn()
+- [x] **Plan 07-02**: Full UIScene HUD — animated health bar (green + orange ghost), kill/level counters, district banner, You Died overlay + Respawn button, all registry listeners with shutdown cleanup
+
 ### Open Todos
 
 (Ready to plan Phase 7: Districts, Spawner & HUD)
