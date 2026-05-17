@@ -14,7 +14,7 @@
 - [ ] **Phase 4: Player Entity & Camera** — Player sprite moves on the Halifax map with WASD, faces mouse, is blocked by buildings, and takes damage
 - [ ] **Phase 5: Combat System** — Player can melee and shoot; enemies react with hit flash, floating numbers, and sound
 - [x] **Phase 6: Enemy Entities** — All three enemy types spawn, chase, attack, and die with pooled objects and separation steering
-- [ ] **Phase 7: Districts, Spawner & HUD** — Districts unlock on kill threshold; HUD shows HP, kills, level; You Died overlay works
+- [x] **Phase 7: Districts, Spawner & HUD** — Districts unlock on kill threshold; HUD shows HP, kills, level; You Died overlay works
 
 ---
 

@@ -2,21 +2,21 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 7
-status: ready_to_execute
+current_phase: phase-complete
+status: milestone-complete
 last_updated: "2026-05-16T23:59:00-03:00"
 progress:
   total_phases: 7
-  completed_phases: 6
-  total_plans: 12
-  completed_plans: 12
-  percent: 86
+  completed_phases: 7
+  total_plans: 14
+  completed_plans: 14
+  percent: 100
 ---
 
 # Halifax — Project State
 
 **Last updated:** 2026-05-16
-**Current phase:** Phase 7 — Districts, Spawner & HUD
+**Current phase:** 07-districts-spawner-hud
 **Milestone:** v1.0 — Walking + Combat
 
 ---
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** The player can freely wander a recognizable Halifax and fight enemies — the map must feel like Halifax, and combat must feel responsive.
-**Current focus:** Plan Phase 7 — Districts, Spawner & HUD
+**Current focus:** Phase 7 COMPLETE — all plans implemented
 
 ---
 
@@ -40,7 +40,7 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 | 4 | Player Entity & Camera | Ready to execute | 2/? |
 | 5 | Combat System | Not started | — |
 | 6 | Enemy Entities | Complete | 2/2 |
-| 7 | Districts, Spawner & HUD | Ready to plan | — |
+| 7 | Districts, Spawner & HUD | Complete | 2/2 |
 
 ---
 
@@ -50,11 +50,12 @@ See: .planning/PROJECT.md (updated 2026-05-15)
 |--------|-------|
 | Phases defined | 7 |
 | Requirements mapped | 40 / 40 |
-| Phases completed | 6 / 7 |
-| Plans completed | 12 |
+| Phases completed | 7 / 7 |
+| Plans completed | 14 |
 
 ---
 | Phase 6 | Enemy Entities | 35min implementation + human verification | Validated 2026-05-16 |
+| Phase 7 | Districts, Spawner & HUD | 2 plans, both complete | Validated 2026-05-16 |
 
 ## Accumulated Context
 
