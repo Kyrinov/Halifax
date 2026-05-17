@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
-current_phase: phase-complete
-status: milestone-complete
+milestone_name: Walking + Combat
+current_phase: complete
+status: milestone-shipped
 last_updated: "2026-05-16T23:59:00-03:00"
 progress:
   total_phases: 7
